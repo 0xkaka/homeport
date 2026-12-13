@@ -392,6 +392,18 @@
           <p>首页 <span class="path">全局路由</span> 选 <b>配置</b>，选中的节点是<b>机场节点</b>，打开开关。</p></li>
       </ol>
     </div>
+
+    <div class="panel" data-app="surge loon">
+      <h3 id="profile-app">Surge / Loon</h3>
+      <ol class="steps">
+        <li><b>设置策略</b>
+          <p>在现有配置里，把住宅代理命名为 <code>Claude</code>，或新建名为 <code>Claude</code> 的策略组并选中住宅代理。</p></li>
+        <li><b>复制规则</b>
+          <p>规则会根据第 2 步的网站选择生成。把它们粘贴到现有配置的 <code>[Rule]</code> 开头，再保存并重载配置。</p>
+          <div class="btns"><button class="btn" data-copy="profileRules">复制规则</button></div>
+          <details class="more"><summary>预览规则</summary><pre id="pre-profile"></pre></details></li>
+      </ol>
+    </div>
   </section>
 
   <!-- ============ 4 ============ -->
@@ -451,13 +463,26 @@ const yq = (s) => JSON.stringify(s); // JSON 字符串同时是合法的 YAML �
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 const EXIT = "🏠住宅出口-勿选";
 
+// Claude 包含它用到的公共服务域名，其他分组仍可以单独选用。
 // 规则分组。on = 默认是否勾选；rules 里 "S:" 域名后缀，"K:" 关键词，其余为整条规则（不含策略）；
 // android 只对安卓生效（按 App 包名分流）
 const GROUPS = [
   { id: "claude", name: "Claude / Anthropic", on: true, desc: "claude.ai、anthropic.com、Claude Code、MCP 等",
-    rules: ["S:claude.ai", "S:claude.com", "S:clau.de", "S:anthropic.com", "S:claudeusercontent.com",
-      "S:claudemcpcontent.com", "S:modelcontextprotocol.io", "K:anthropic", "K:claude",
-      "IP-CIDR,160.79.104.0/21,@,no-resolve", "IP-ASN,399358,@,no-resolve"],
+    rules: [
+      "S:claude.ai", "S:anthropic.com", "S:claude.com", "S:claudeusercontent.com", "S:claude.app",
+      "S:claudemcpcontent.com", "S:clau.de", "S:intercom.io", "S:intercomcdn.com",
+      "S:intercomassets.com", "S:intercom-messenger.com", "S:us5.datadoghq.com",
+      "S:browser-intake-us5-datadoghq.com", "S:r.stripe.com", "S:us.sentry.io",
+      "S:siftscience.com", "S:fcmtoken.googleapis.com", "S:claudemcpclient.com",
+      "S:servd-anthropic-website.b-cdn.net", "S:anthropic.auth0.com", "S:anthropic-com.ghost.io",
+      "S:anthropic.com.cdn.cloudflare.net", "S:claude.dev", "S:claude.site", "S:claudeacademy.com",
+      "S:claude.new", "S:ant.dev", "S:anthropic.team", "S:antspace.dev", "S:chatbotclaude.com",
+      "S:claudepages.dev", "S:claudestudio.com", "S:hcaptcha.com", "S:challenges.cloudflare.com",
+      "S:withpersona.com", "S:yoti.com", "S:statsigapi.net", "S:usefathom.com",
+      "S:modelcontextprotocol.io", "K:anthropic", "K:claude", "IP-CIDR,34.8.0.0/16,@,no-resolve",
+      "IP-CIDR,160.79.104.0/21,@,no-resolve", "IP-CIDR,153.61.208.0/20,@,no-resolve",
+      "IP-CIDR,153.61.224.0/22,@,no-resolve", "IP-ASN,399358,@,no-resolve",
+    ],
     android: ["com.anthropic.claude"] },
   { id: "risk", name: "监控 / 风控 / 埋点", on: true, desc: "Sentry、Datadog、Sift、Segment、Intercom 等（网站靠它们判断你的 IP）",
     rules: ["S:sentry.io", "K:browser-intake", "S:datadoghq.com", "S:growthbook.io", "S:usefathom.com",
@@ -520,6 +545,14 @@ function selection() {
   return { common: uniq(common), android: uniq(android), bad, isDefault };
 }
 
+function profileRules(rules) {
+  return rules.map((rule) => {
+    const fields = rule.split(",");
+    if (fields[2] === EXIT) fields[2] = "Claude";
+    return fields.join(",");
+  }).join("\n");
+}
+
 function build(v) {
   const s = selection();
   const rulesJs = "  const rules = [\n" + [...s.common, ...s.android].map((r) => "    " + yq(r) + ",").join("\n") + "\n  ];";
@@ -565,9 +598,11 @@ function render() {
   const nSel = renderSummary();
   stepDone(2, nSel > 0);
   const v = read();
+  const rules = selection().common;
   document.querySelectorAll("[data-copy],[data-dl]").forEach((b) => {
-    b.disabled = !v && !["iosmod", "remark"].includes(b.dataset.copy);
+    b.disabled = b.dataset.copy === "profileRules" ? !rules.length : !v && !["iosmod", "remark"].includes(b.dataset.copy);
   });
+  $("pre-profile").textContent = profileRules(rules);
   stepDone(1, !!v);
   stepDone(3, !!v && copiedOnce);
   const isIP = v && /^\d+\.\d+\.\d+\.\d+$/.test(v.host);
@@ -583,7 +618,7 @@ function render() {
     $("qr").innerHTML = '<span style="color:#888;font-size:13px">填好后显示二维码</span>';
     for (const k of ["host", "port", "user", "pass"]) $("m-" + k).textContent = k === "host" ? "（先填第 1 步）" : "-";
     $("hostHint").textContent = "";
-    $("ruleStat").textContent = `共 ${selection().common.length} 条规则`;
+    $("ruleStat").textContent = `共 ${rules.length} 条规则`;
     renderCheck(null);
     return;
   }
@@ -608,9 +643,9 @@ function render() {
 
 /* ---------- 设备 / 软件 ---------- */
 const APPS = {
-  mac: [["party", "Clash Party"], ["verge", "Clash Verge Rev"], ["sr", "小火箭"]],
+  mac: [["party", "Clash Party"], ["verge", "Clash Verge Rev"], ["sr", "小火箭"], ["surge", "Surge"]],
   win: [["verge", "Clash Verge Rev", "推荐"], ["party", "Clash Party"], ["v2rayn", "v2rayN"]],
-  ios: [["sr", "小火箭"]],
+  ios: [["sr", "小火箭"], ["surge", "Surge"], ["loon", "Loon"]],
   android: [["flclash", "FlClash"]],
 };
 const state = { dev: "mac", app: "party" };
@@ -630,7 +665,8 @@ function pick(dev, app) {
       `<button class="app" data-app-btn="${id}" aria-pressed="${id === state.app}">${name}${tag ? `<small>${tag}</small>` : ""}</button>`).join("")
     : "";
   $("apps").querySelectorAll("[data-app-btn]").forEach((b) => b.addEventListener("click", () => pick(state.dev, b.dataset.appBtn)));
-  document.querySelectorAll("[data-app]").forEach((p) => p.classList.toggle("hidden", p.dataset.app !== state.app));
+  document.querySelectorAll("[data-app]").forEach((p) => p.classList.toggle("hidden", !p.dataset.app.split(" ").includes(state.app)));
+  if (state.app === "surge" || state.app === "loon") $("profile-app").textContent = state.app === "surge" ? "Surge" : "Loon";
   const os = dev === "win" ? "win" : dev === "mac" ? "mac" : "ios";
   document.querySelectorAll("[data-os]").forEach((e) => e.classList.toggle("hidden", e.dataset.os !== os));
   document.querySelectorAll("[data-dev-only]").forEach((e) => e.classList.toggle("hidden", !e.dataset.devOnly.split(" ").includes(dev)));
@@ -640,7 +676,10 @@ function pick(dev, app) {
 function renderCheck(v) {
   const port = state.app === "verge" ? 7897 : state.app === "party" ? 7890 : 0;
   if (state.dev !== "mac" && state.dev !== "win") return;
-  if (state.app === "sr") {
+  if (state.app === "surge") {
+    $("termHint").textContent = "如果终端已通过 Surge，运行下面的命令核对出口 IP。";
+    $("termCmd").textContent = "curl https://ipv4.webshare.io/";
+  } else if (state.app === "sr") {
     $("termHint").textContent = "小火箭在 Mac 上是 VPN 模式，终端一般也会走。打开「终端」运行：";
     $("termCmd").textContent = "curl https://ipv4.webshare.io/";
   } else if (state.dev === "win") {
@@ -663,7 +702,11 @@ function toast(t) {
 }
 document.querySelectorAll("[data-copy]").forEach((b) => b.addEventListener("click", async () => {
   const k = b.dataset.copy;
-  const text = k === "iosmod" ? MODULE_URL : k === "remark" ? EXIT : cur && cur[k];
+  let text;
+  if (k === "profileRules") text = profileRules(selection().common);
+  else if (k === "iosmod") text = MODULE_URL;
+  else if (k === "remark") text = EXIT;
+  else text = cur && cur[k];
   if (!text) return;
   try { await navigator.clipboard.writeText(text); }
   catch { const t = document.createElement("textarea"); t.value = text; document.body.appendChild(t); t.select(); document.execCommand("copy"); t.remove(); }

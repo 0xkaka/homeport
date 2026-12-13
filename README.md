@@ -18,6 +18,8 @@ homeport 做的事情很简单：把这些“敏感网站”单独挑出来，�
 2. 选你的设备和软件，点「复制」，到软件里粘贴（iPhone 可以直接扫码加节点）；
 3. 打开 `ipv4.webshare.io` 看 IP 对不对。
 
+用 Surge 或 Loon 的，在一键页选对应软件，复制规则到现有配置的 `[Rule]` 开头。规则使用 `Claude` 策略，把它指向住宅代理。
+
 账号密码只在你自己浏览器里处理，不会上传。下面是详细的手动教程，一键版搞不定再看。
 
 ---
@@ -403,7 +405,7 @@ A：
 
 | 类别 | 域名 / 规则 |
 | --- | --- |
-| Claude / Anthropic | `claude.ai` `claude.com` `clau.de` `anthropic.com` `claudeusercontent.com` `claudemcpcontent.com` `modelcontextprotocol.io`，含关键词 `anthropic` `claude`，以及 Anthropic 的 IP 段和 ASN |
+| Claude / Anthropic | `claude.ai` `claude.com` `clau.de` `anthropic.com` `claudeusercontent.com` `claudemcpcontent.com` `modelcontextprotocol.io` 等域名，含关键词 `anthropic` `claude`、4 个 IPv4 段及 Anthropic ASN。完整列表可以在一键页预览 |
 | 监控 / 风控 | `sentry.io` `datadoghq.com`（含 `browser-intake`）`growthbook.io` `usefathom.com` `segment.io` `siftscience.com` `intercom.io` `intercomcdn.com` |
 | 人机验证 | `hcaptcha.com` `challenges.cloudflare.com` `recaptcha.net` |
 | 支付 / 身份认证 | `stripe.com` `stripe.network` `stripecdn.com` `withpersona.com` |
@@ -418,12 +420,13 @@ A：
 
 ## 11. 给维护者：修改规则
 
-两份文件要**同步修改**（Clash Party / Clash Verge Rev / FlClash 共用第一份；一键页的规则在 `index.html` 的 `GROUPS` 里，也要一起改）：
+改默认规则时，同步更新脚本、小火箭模块和一键配置页：
 
 | 文件 | 改哪里 |
 | --- | --- |
-| `flclash/homeport.js` | `SUFFIX` 数组里加 `"example.com",` |
-| `shadowrocket/homeport.module` | `[Rule]` 下面加一行 `DOMAIN-SUFFIX,example.com,🏠住宅出口-勿选` |
+| `flclash/homeport.js` | `SUFFIX` 维护域名后缀，`rules` 维护 IP 规则 |
+| `shadowrocket/homeport.module` | 在 `[Rule]` 添加对应规则 |
+| `index.html` | 在 `GROUPS` 的对应分组添加规则 |
 
 改完运行自检（会用几种订阅样例实际跑脚本，检查跳板选得对不对、两份规则是否一致）：
 

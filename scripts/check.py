@@ -4,7 +4,7 @@
 用法：python3 scripts/check.py（需要 node；没有 node 时只做静态检查）
 
 Clash Party / Clash Verge Rev / FlClash 共用 flclash/homeport.js，
-小火箭用 shadowrocket/homeport.module，两边规则必须一致（安卓 App 规则除外）。
+小火箭用 shadowrocket/homeport.module，同时检查一键配置页的生成结果。通用规则必须一致（安卓 App 规则除外）。
 """
 
 import json
@@ -54,7 +54,7 @@ def flclash_rules():
         rules = {f"DOMAIN-SUFFIX,{d},{EXIT}" for d in arr("SUFFIX")}
         rules |= {f"DOMAIN-KEYWORD,{k},{EXIT}" for k in arr("KEYWORD")}
         rules |= set(re.findall(r'"(IP-CIDR6,[^"]+)"', src))
-        rules |= {f"IP-CIDR,160.79.104.0/21,{EXIT},no-resolve", f"IP-ASN,399358,{EXIT},no-resolve"}
+        rules |= {rule.replace("${EXIT}", EXIT) for rule in re.findall(r"`(IP-(?:CIDR|ASN),[^`]+)`", src)}
         print("提示：未找到 node，脚本只做静态检查", file=sys.stderr)
         return rules
     # Clash Verge Rev / Clash Party 用的写法
@@ -95,11 +95,66 @@ def shadowrocket_rules():
     return set(rules)
 
 
+def check_page(expected):
+    """Run the one-click generator and check the rules emitted for each client."""
+    if not shutil.which("node"):
+        return
+
+    page = (ROOT / "index.html").read_text()
+    generator = page[page.index("const yq ="):page.index("function setParsed")]
+    template = (ROOT / "flclash" / "homeport.js").read_text()
+    test = r"""
+const assert = require("node:assert/strict");
+const vm = require("node:vm");
+const MODULE_URL = "https://example.com/homeport.module";
+const $ = () => ({ value: "", addEventListener() {} });
+let chosen;
+const document = {
+  querySelectorAll(selector) {
+    return selector === "[data-g]:checked"
+      ? GROUPS.filter(chosen).map(({ id }) => ({ dataset: { g: id } }))
+      : [];
+  }
+};
+"""
+    test += f"\nconst tpl = {{android: {json.dumps(template)}}};\n"
+    test += f"const expected = {json.dumps(sorted(expected))};\n"
+    test += f"const [input] = {json.dumps(CASES['match'])};\n"
+    test += generator
+    test += r"""
+const sample = { proto: "socks5", host: "example.com", port: "1234", user: "demo", pass: "example" };
+chosen = ({ on }) => on;
+const outputs = build(sample);
+assert.deepEqual([...outputs.sel.common].sort(), expected);
+assert.deepEqual(outputs.iostext.split("[Rule]\n")[1].trim().split("\n"), outputs.sel.common);
+for (const client of ["mac", "win", "android"]) {
+  const config = vm.runInNewContext(outputs[client] + "\nmain(input)", { input: structuredClone(input) });
+  const extra = client === "android" ? outputs.sel.android : [];
+  assert.equal(JSON.stringify(config.rules), JSON.stringify([...outputs.sel.common, ...extra, ...input.rules]));
+  assert.equal(config.proxies.at(-1).type, sample.proto);
+}
+const exported = profileRules(outputs.sel.common);
+assert.deepEqual(exported.split("\n"), outputs.sel.common.map((rule) => rule.replace(EXIT, "Claude")));
+chosen = ({ id }) => id === "claude";
+const claudeOnly = selection().common;
+for (const rule of ["DOMAIN-SUFFIX,intercomassets.com,Claude", "DOMAIN-SUFFIX,r.stripe.com,Claude",
+                    "DOMAIN-SUFFIX,yoti.com,Claude", "IP-CIDR,153.61.224.0/22,Claude,no-resolve"]) {
+  assert(profileRules(claudeOnly).split("\n").includes(rule), rule);
+}
+assert(!claudeOnly.includes(`DOMAIN-SUFFIX,gmail.com,${EXIT}`));
+assert(claudeOnly.includes("IP-CIDR6,2607:6bc0::/48,REJECT,no-resolve"));
+"""
+    result = subprocess.run(["node"], input=test, capture_output=True, text=True)
+    if result.returncode:
+        errors.append(f"一键配置页生成失败\n{result.stderr}")
+
+
 a, b = flclash_rules(), shadowrocket_rules()
+check_page(b)
 if a != b:
     errors.append(f"shadowrocket 与脚本不一致：缺 {sorted(a - b)}，多 {sorted(b - a)}")
 
 if errors:
     print("\n".join(errors), file=sys.stderr)
     sys.exit(1)
-print(f"OK：脚本和小火箭模块一致，共 {len(a)} 条规则")
+print(f"OK：{len(a)} 条通用规则一致" + ("，一键配置生成通过" if shutil.which("node") else ""))
