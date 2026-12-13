@@ -6,7 +6,7 @@
 
 homeport 做的事情很简单：把这些“敏感网站”单独挑出来，统一走一条固定的**住宅代理**；其他网站照旧走你的机场，速度不受影响。
 
-> 🛒 **还没有住宅 IP？** 看这篇 👉 [便宜静态住宅 IP 购买教程](https://x.com/0xjackkk/status/2117862295397335283)
+> 🛒 **还没有住宅 IP？** 看这篇 👉 [便宜静态住宅 IP 购买教程](https://x.com/0xjackkk/status/2117862295397335283)（[完整图文版](https://vpsding.com/blog/articles/webshare-static-residential-guide) · [双 ISP VPS vs 静态住宅代理对比](https://vpsding.com/vs/isp-vps-vs-proxy/)）
 
 ---
 
@@ -311,6 +311,14 @@ curl.exe -x http://127.0.0.1:7897 https://ipv4.webshare.io/
 
 > 端口：Clash Party 默认 `7890`，Clash Verge Rev 默认 `7897`。改过的话，到软件设置里看“混合端口（Mixed Port）”是多少，替换掉。
 
+### 在线一键测 Claude 20 域名分流与 IP 纯净度
+
+`ipv4.webshare.io` 只测单个出口 IP。配置好后建议再打开配套工具 👉 **[VPS叮 IP 实验室（vpsding.com/ip/）](https://vpsding.com/ip/)**，一次性核验：
+
+- **默认 / Cloudflare / Claude 三路出口** 是否成功分流；
+- **Claude 20 个核心与验证域名**（含 `hcaptcha.com`、`challenges.cloudflare.com`、`withpersona.com` 等）有无漏分流；
+- **IP 纯净度 0–100 评分、原生/家宽属性、10 项黑名单、时区与 WebRTC 泄露**。
+
 ### 不一样怎么办？
 
 看 [9. 常见问题](#9-常见问题)。
@@ -435,3 +443,11 @@ python3 scripts/check.py
 ```
 
 推送到 GitHub 后，Actions 也会自动跑一遍。
+
+---
+
+## 配套工具（VPS叮）
+
+- **[VPS叮 IP 实验室](https://vpsding.com/ip/)**：免费在线检测 IP 纯净度、原生家宽属性、10 大黑名单与 Claude 20 域名分流一致性。
+- **[VPS叮（vpsding.com）](https://vpsding.com/)**：24 家热门优化线路 VPS 官网实时库存监控与 Telegram 补货提醒。
+- **[双 ISP / 住宅 IP VPS 实时库存](https://vpsding.com/isp/)**：汇总丽萨主机、六六云、ZoroCloud、云悠等双 ISP 住宅 IP 套餐，方便与静态住宅代理横向比价。
