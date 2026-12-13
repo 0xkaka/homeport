@@ -3,230 +3,780 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>homeport 一键配置</title>
-<meta name="description" content="填上住宅代理，自动生成 Clash Party / Clash Verge Rev / FlClash / 小火箭配置，让 Claude、Google 等网站固定走住宅 IP。">
+<meta name="theme-color" content="#4f46e5">
+<title>homeport · 住宅 IP 一键分流配置 &amp; Claude 出口实测</title>
+<meta name="description" content="填上住宅代理，自动生成 Clash Party / Clash Verge Rev / FlClash / 小火箭 / Surge / Loon 配置，内置三路出口与 20 域名 Claude 分流一致性实时检测。">
 <style>
   :root {
-    --bg: #f4f5f7; --card: #ffffff; --text: #16181d; --muted: #646a76; --faint: #8b919c; --line: #e3e6eb;
-    --accent: #3355e0; --accent-ink: #ffffff; --accent-soft: #edf1ff; --accent-line: #c9d4ff;
-    --ok: #16803c; --ok-soft: #eaf7ee; --warn: #9a5b00; --warn-soft: #fff6e5; --warn-line: #f5dca8;
-    --err: #c62828; --err-soft: #fdeeee; --code: #f1f3f6; --shadow: 0 1px 2px rgba(16,24,40,.04), 0 4px 16px rgba(16,24,40,.05);
+    --bg: #f5f7fc;
+    --dot: rgba(79, 70, 229, .09);
+    --glow: rgba(79, 70, 229, .075);
+    --card: #ffffff;
+    --card-2: #f7f9fd;
+    --card-3: #eef2fa;
+    --text: #0f172a;
+    --muted: #526077;
+    --faint: #7c8aa3;
+    --line: #e2e8f3;
+    --line-2: #cbd5e7;
+    --accent: #4f46e5;
+    --accent-2: #0ea5e9;
+    --accent-d: #4338ca;
+    --accent-ink: #ffffff;
+    --accent-soft: rgba(79, 70, 229, .09);
+    --accent-line: rgba(79, 70, 229, .26);
+    --ok: #059669;
+    --ok-soft: rgba(16, 185, 129, .11);
+    --ok-line: rgba(16, 185, 129, .30);
+    --warn: #b45309;
+    --warn-soft: rgba(245, 158, 11, .11);
+    --warn-line: rgba(245, 158, 11, .34);
+    --err: #dc2626;
+    --err-soft: rgba(220, 38, 38, .10);
+    --err-line: rgba(220, 38, 38, .28);
+    --code: #f1f4fa;
+    --code-bg: #0f1422;
+    --code-fg: #e2e8f0;
+    --shadow: 0 1px 2px rgba(15, 23, 42, .04), 0 10px 26px -14px rgba(15, 23, 42, .09);
+    --shadow-lg: 0 4px 16px -6px rgba(15, 23, 42, .06), 0 18px 40px -20px rgba(79, 70, 229, .16);
+    --radius: 16px;
+    --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
   }
+
   @media (prefers-color-scheme: dark) {
     :root:not([data-theme="light"]) {
-      --bg: #0d0f13; --card: #15181e; --text: #e8eaee; --muted: #9aa1ad; --faint: #6f7682; --line: #262a33;
-      --accent: #7b96ff; --accent-ink: #0d0f13; --accent-soft: #1a2133; --accent-line: #2f3b5c;
-      --ok: #5fd08a; --ok-soft: #13261b; --warn: #f2bf5e; --warn-soft: #2a2213; --warn-line: #4a3a17;
-      --err: #ff8a80; --err-soft: #2c1616; --code: #0f1217; --shadow: none;
+      --bg: #080b12;
+      --dot: rgba(129, 140, 248, .11);
+      --glow: rgba(99, 102, 241, .16);
+      --card: #0f1420;
+      --card-2: #141b2b;
+      --card-3: #1b2438;
+      --text: #eef2ff;
+      --muted: #9eb0cc;
+      --faint: #6f809f;
+      --line: #1e283d;
+      --line-2: #2d3b58;
+      --accent: #6366f1;
+      --accent-2: #38bdf8;
+      --accent-d: #818cf8;
+      --accent-ink: #ffffff;
+      --accent-soft: rgba(99, 102, 241, .16);
+      --accent-line: rgba(129, 140, 248, .34);
+      --ok: #34d399;
+      --ok-soft: rgba(16, 185, 129, .14);
+      --ok-line: rgba(52, 211, 153, .30);
+      --warn: #fbbf24;
+      --warn-soft: rgba(245, 158, 11, .14);
+      --warn-line: rgba(251, 191, 36, .32);
+      --err: #f87171;
+      --err-soft: rgba(239, 68, 68, .15);
+      --err-line: rgba(248, 113, 113, .30);
+      --code: #141b2b;
+      --code-bg: #090d16;
+      --code-fg: #e2e8f0;
+      --shadow: 0 1px 2px rgba(0, 0, 0, .4), 0 12px 30px -14px rgba(0, 0, 0, .6);
+      --shadow-lg: 0 8px 34px -12px rgba(0, 0, 0, .7);
     }
   }
+
+  :root[data-theme="dark"] {
+    --bg: #080b12;
+    --dot: rgba(129, 140, 248, .11);
+    --glow: rgba(99, 102, 241, .16);
+    --card: #0f1420;
+    --card-2: #141b2b;
+    --card-3: #1b2438;
+    --text: #eef2ff;
+    --muted: #9eb0cc;
+    --faint: #6f809f;
+    --line: #1e283d;
+    --line-2: #2d3b58;
+    --accent: #6366f1;
+    --accent-2: #38bdf8;
+    --accent-d: #818cf8;
+    --accent-ink: #ffffff;
+    --accent-soft: rgba(99, 102, 241, .16);
+    --accent-line: rgba(129, 140, 248, .34);
+    --ok: #34d399;
+    --ok-soft: rgba(16, 185, 129, .14);
+    --ok-line: rgba(52, 211, 153, .30);
+    --warn: #fbbf24;
+    --warn-soft: rgba(245, 158, 11, .14);
+    --warn-line: rgba(251, 191, 36, .32);
+    --err: #f87171;
+    --err-soft: rgba(239, 68, 68, .15);
+    --err-line: rgba(248, 113, 113, .30);
+    --code: #141b2b;
+    --code-bg: #090d16;
+    --code-fg: #e2e8f0;
+    --shadow: 0 1px 2px rgba(0, 0, 0, .4), 0 12px 30px -14px rgba(0, 0, 0, .6);
+    --shadow-lg: 0 8px 34px -12px rgba(0, 0, 0, .7);
+  }
+
   * { box-sizing: border-box; }
-  html { scroll-behavior: smooth; }
-  body { margin: 0; background: var(--bg); color: var(--text);
-    font: 15px/1.7 -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
-    -webkit-font-smoothing: antialiased; }
-  main { max-width: 800px; margin: 0 auto; padding: 0 16px 80px; }
-  a { color: var(--accent); }
-  code, pre, input, textarea { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
-  code { background: var(--code); border: 1px solid var(--line); padding: 0 6px; border-radius: 6px; font-size: 13px; word-break: break-all; }
-  pre { background: var(--code); border: 1px solid var(--line); padding: 12px 14px; border-radius: 10px; overflow: auto;
-    max-height: 260px; font-size: 12px; line-height: 1.55; margin: 8px 0 0; }
+  html { scroll-behavior: smooth; max-width: 100%; overflow-x: clip; }
+  body {
+    margin: 0;
+    max-width: 100%;
+    overflow-x: clip;
+    background-color: var(--bg);
+    background-image:
+      radial-gradient(ellipse 85% 440px at 50% -90px, var(--glow), transparent 72%),
+      radial-gradient(var(--dot) 1px, transparent 1px);
+    background-size: 100% 540px, 20px 20px;
+    background-repeat: no-repeat, repeat;
+    color: var(--text);
+    font: 15px/1.65 -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Segoe UI", sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  a { color: var(--accent-d); text-decoration: none; }
+  a:hover { text-decoration: underline; text-underline-offset: 3px; }
+  button, input, textarea { font-family: inherit; }
+  code, pre, input[type=text], input[type=password], textarea { font-family: var(--mono); }
+  code {
+    background: var(--code); border: 1px solid var(--line);
+    padding: 1px 6px; border-radius: 6px; font-size: 12.5px;
+    overflow-wrap: anywhere;
+  }
+  pre {
+    background: var(--code-bg); color: var(--code-fg);
+    border: 1px solid var(--line); padding: 13px 15px; border-radius: 11px;
+    overflow: auto; max-height: 290px; font-size: 12px; line-height: 1.6; margin: 8px 0 0;
+  }
   .hidden { display: none !important; }
   .muted { color: var(--muted); font-size: 13.5px; }
+  svg.ico {
+    width: 15px; height: 15px; flex-shrink: 0;
+    stroke: currentColor; fill: none; stroke-width: 1.9;
+    stroke-linecap: round; stroke-linejoin: round;
+  }
 
-  /* ---------- 顶部 ---------- */
-  header { padding: 40px 0 8px; }
-  .brand { display: inline-flex; align-items: center; gap: 8px; font-weight: 700; letter-spacing: .2px; color: var(--muted); font-size: 14px; }
-  .brand i { font-style: normal; display: grid; place-items: center; width: 26px; height: 26px; border-radius: 8px;
-    background: var(--accent); color: var(--accent-ink); font-size: 14px; }
-  h1 { font-size: 30px; line-height: 1.3; margin: 14px 0 8px; letter-spacing: -.3px; }
-  .lead { color: var(--muted); margin: 0; font-size: 15.5px; }
+  /* ---------- Top Studio Header ---------- */
+  .topbar {
+    position: sticky; top: 0; z-index: 40;
+    background: color-mix(in srgb, var(--card) 84%, transparent);
+    backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+    border-bottom: 1px solid var(--line);
+  }
+  .topbar-in {
+    max-width: 920px; margin: 0 auto; padding: 0 18px;
+    height: 56px; display: flex; align-items: center; gap: 12px;
+  }
+  .brand {
+    display: inline-flex; align-items: center; gap: 9px;
+    font-weight: 800; font-size: 15.5px; letter-spacing: -.015em;
+    color: var(--text); text-decoration: none !important; white-space: nowrap;
+  }
+  .brand-mark {
+    width: 30px; height: 30px; border-radius: 9px;
+    background: linear-gradient(135deg, var(--accent), var(--accent-2));
+    color: #fff; display: inline-flex; align-items: center; justify-content: center;
+    box-shadow: 0 3px 10px rgba(79, 70, 229, .28);
+  }
+  .brand-mark svg { width: 16px; height: 16px; stroke: #fff; fill: none; stroke-width: 2.1; stroke-linecap: round; stroke-linejoin: round; }
+  .brand-tag {
+    font-size: 11px; font-weight: 700; padding: 2px 7px; border-radius: 99px;
+    background: var(--accent-soft); color: var(--accent-d); border: 1px solid var(--accent-line);
+  }
+  .top-nav { margin-left: auto; display: flex; align-items: center; gap: 7px; }
+  .nav-pill {
+    height: 33px; padding: 0 11px; border-radius: 99px;
+    border: 1px solid var(--line); background: var(--card); color: var(--muted);
+    font-size: 12.5px; font-weight: 600; cursor: pointer;
+    display: inline-flex; align-items: center; gap: 5px; white-space: nowrap;
+    text-decoration: none !important; transition: all .15s;
+  }
+  .nav-pill:hover { border-color: var(--accent-line); color: var(--accent-d); background: var(--accent-soft); }
+  .nav-pill.cta {
+    background: var(--accent-soft); border-color: var(--accent-line); color: var(--accent-d);
+  }
+
+  /* ---------- Container & Hero ---------- */
+  main { max-width: 920px; width: 100%; margin: 0 auto; padding: 0 18px 84px; }
+  .hero { padding: 34px 0 8px; }
+  h1 {
+    font-size: clamp(26px, 4.4vw, 36px); line-height: 1.24; font-weight: 850;
+    margin: 0 0 10px; letter-spacing: -.03em; color: var(--text);
+  }
+  .grad-text {
+    background: linear-gradient(110deg, var(--accent) 0%, var(--accent-2) 60%, #10b981 100%);
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+  }
+  .lead { color: var(--muted); margin: 0; font-size: 15.5px; max-width: 680px; }
   .badges { display: flex; flex-wrap: wrap; gap: 8px; margin: 16px 0 0; }
-  .badge { font-size: 12.5px; color: var(--muted); background: var(--card); border: 1px solid var(--line); border-radius: 999px; padding: 3px 11px; }
-  .buy { display: flex; align-items: center; gap: 12px; margin: 20px 0 0; padding: 12px 16px; border-radius: 12px;
-    background: var(--card); border: 1px dashed var(--accent-line); color: var(--text); text-decoration: none; }
-  .buy:hover { border-style: solid; }
-  .buy span:first-child { font-size: 20px; }
-  .buy b { color: var(--accent); }
-  .buy .arrow { margin-left: auto; color: var(--accent); }
+  .badge {
+    font-size: 12.5px; font-weight: 500; color: var(--muted);
+    background: var(--card); border: 1px solid var(--line); border-radius: 99px;
+    padding: 4px 12px; display: inline-flex; align-items: center; gap: 6px;
+    box-shadow: 0 1px 2px rgba(15, 23, 42, .03);
+  }
+  .badge svg { width: 13.5px; height: 13.5px; color: var(--accent-d); }
+  .buy {
+    display: flex; align-items: center; gap: 12px; margin: 18px 0 0;
+    padding: 12px 16px; border-radius: 13px;
+    background: linear-gradient(90deg, var(--accent-soft), color-mix(in srgb, var(--accent-2) 7%, var(--card)));
+    border: 1px solid var(--accent-line); color: var(--text);
+    text-decoration: none !important; transition: transform .15s, border-color .15s, box-shadow .15s;
+  }
+  .buy:hover { transform: translateY(-1px); border-color: var(--accent); box-shadow: var(--shadow); }
+  .buy-ico {
+    width: 32px; height: 32px; border-radius: 9px; flex-shrink: 0;
+    background: var(--card); border: 1px solid var(--accent-line); color: var(--accent-d);
+    display: inline-flex; align-items: center; justify-content: center;
+  }
+  .buy b { color: var(--accent-d); }
+  .buy .arrow { margin-left: auto; color: var(--accent-d); font-weight: 700; flex-shrink: 0; }
 
-  /* ---------- 进度条 ---------- */
-  .stepper { position: sticky; top: 0; z-index: 5; margin: 24px -16px 0; padding: 10px 16px;
-    background: color-mix(in srgb, var(--bg) 88%, transparent); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
-  .stepper ol { list-style: none; display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin: 0; padding: 0; }
-  .stepper a { display: flex; align-items: center; gap: 8px; text-decoration: none; color: var(--muted); font-size: 13.5px;
-    padding: 6px 4px; border-top: 3px solid var(--line); white-space: nowrap; overflow: hidden; }
-  .stepper a .n { flex: none; display: grid; place-items: center; width: 20px; height: 20px; border-radius: 50%;
-    font-size: 12px; font-weight: 700; background: var(--line); color: var(--muted); }
-  .stepper a.done { border-top-color: var(--ok); color: var(--text); }
+  /* ---------- Sticky Floating Stepper ---------- */
+  .stepper {
+    position: sticky; top: 64px; z-index: 30;
+    margin: 22px 0 18px; padding: 6px;
+    background: color-mix(in srgb, var(--card) 88%, transparent);
+    backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+    border: 1px solid var(--line); border-radius: 14px; box-shadow: var(--shadow);
+  }
+  .stepper ol { list-style: none; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 5px; margin: 0; padding: 0; }
+  .stepper a {
+    display: flex; align-items: center; justify-content: center; gap: 7px;
+    text-decoration: none !important; color: var(--muted); font-size: 13px; font-weight: 600;
+    padding: 7px 8px; border-radius: 10px; white-space: nowrap; overflow: hidden;
+    transition: all .15s;
+  }
+  .stepper a:hover { background: var(--card-2); color: var(--text); }
+  .stepper a .n {
+    flex: none; display: grid; place-items: center; width: 20px; height: 20px; border-radius: 50%;
+    font-size: 11.5px; font-weight: 800; background: var(--card-3); color: var(--muted);
+    transition: all .15s;
+  }
+  .stepper a.done { color: var(--text); background: var(--ok-soft); }
   .stepper a.done .n { background: var(--ok); color: #fff; }
   .stepper a.done .n::after { content: "✓"; }
   .stepper a.done .n span { display: none; }
-  @media (max-width: 560px) { .stepper a .t { display: none; } .stepper a { justify-content: center; } }
+  .stepper a .t-short { display: none; }
 
-  /* ---------- 卡片 ---------- */
-  .card { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 24px; margin: 16px 0; box-shadow: var(--shadow); scroll-margin-top: 64px; }
-  @media (max-width: 560px) { .card { padding: 18px 16px; border-radius: 14px; } }
-  .card > h2 { display: flex; align-items: center; gap: 10px; font-size: 19px; margin: 0 0 4px; }
-  .card > h2 .n { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 9px; flex: none;
-    background: var(--accent-soft); color: var(--accent); font-size: 14px; font-weight: 800; }
-  .card > .desc { color: var(--muted); margin: 0 0 16px; font-size: 14px; }
-  .card.pre { padding: 16px 20px; }
-  .card.pre summary { cursor: pointer; font-weight: 600; list-style: none; display: flex; align-items: center; gap: 8px; }
+  /* ---------- Elevated Cards ---------- */
+  .card {
+    background: var(--card); border: 1px solid var(--line); border-radius: var(--radius);
+    padding: 24px; margin: 16px 0; box-shadow: var(--shadow);
+    scroll-margin-top: 126px; min-width: 0; max-width: 100%;
+    position: relative;
+  }
+  .card.featured {
+    box-shadow: var(--shadow-lg); overflow: hidden;
+  }
+  .card.featured::before {
+    content: ""; position: absolute; top: 0; left: 0; right: 0; height: 3px;
+    background: linear-gradient(90deg, var(--accent) 0%, var(--accent-2) 55%, #10b981 100%);
+  }
+  .card-top {
+    display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+    margin-bottom: 14px;
+  }
+  .card h2 {
+    display: flex; align-items: center; gap: 10px; font-size: 18px; font-weight: 800;
+    margin: 0 0 4px; letter-spacing: -.015em;
+  }
+  .card h2 .n {
+    display: grid; place-items: center; width: 28px; height: 28px; border-radius: 9px; flex: none;
+    background: linear-gradient(135deg, var(--accent), var(--accent-d));
+    color: #fff; font-size: 13.5px; font-weight: 800;
+    box-shadow: 0 2px 8px rgba(79, 70, 229, .24);
+  }
+  .card .desc { color: var(--muted); margin: 0; font-size: 13.5px; }
+  .card.pre { padding: 15px 20px; }
+  .card.pre summary {
+    cursor: pointer; font-weight: 700; font-size: 14.5px; list-style: none;
+    display: flex; align-items: center; gap: 9px; color: var(--text);
+  }
   .card.pre summary::-webkit-details-marker { display: none; }
-  .card.pre summary::after { content: "展开"; margin-left: auto; font-size: 13px; color: var(--accent); font-weight: 500; }
+  .card.pre summary::after {
+    content: "展开"; margin-left: auto; font-size: 12.5px; color: var(--accent-d);
+    font-weight: 600; padding: 2px 9px; border-radius: 99px; background: var(--accent-soft);
+  }
   .card.pre details[open] summary::after { content: "收起"; }
-  .checklist { list-style: none; padding: 0; margin: 12px 0 0; }
-  .checklist li { padding: 8px 0 8px 30px; position: relative; border-top: 1px solid var(--line); font-size: 14px; }
-  .checklist li::before { content: "☐"; position: absolute; left: 4px; top: 7px; color: var(--accent); font-size: 16px; }
+  .checklist { list-style: none; padding: 0; margin: 12px 0 0; display: flex; flex-direction: column; gap: 6px; }
+  .chk {
+    display: flex; align-items: flex-start; gap: 10px; padding: 9px 12px;
+    border-radius: 10px; background: var(--card-2); border: 1px solid var(--line);
+    font-size: 13.5px; cursor: pointer; transition: border-color .15s, background .15s;
+  }
+  .chk:hover { border-color: var(--accent-line); }
+  .chk input { accent-color: var(--ok); width: 16px; height: 16px; margin: 3px 0 0; flex-shrink: 0; cursor: pointer; }
+  .chk:has(input:checked) { border-color: var(--ok-line); background: var(--ok-soft); }
+  .chk:has(input:checked) span { opacity: .82; }
 
-  /* ---------- 表单 ---------- */
-  label.f { display: block; font-size: 13px; font-weight: 600; color: var(--muted); margin: 14px 0 6px; }
-  input[type=text], textarea { width: 100%; padding: 11px 13px; border: 1px solid var(--line); border-radius: 10px;
-    background: var(--bg); color: var(--text); font-size: 14.5px; transition: border-color .15s, box-shadow .15s; }
-  input[type=text]:focus, textarea:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
-  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0 12px; }
-  @media (max-width: 560px) { .grid { grid-template-columns: 1fr; } }
-  details.more > summary { cursor: pointer; color: var(--accent); font-weight: 600; font-size: 14px; }
+  /* ---------- Pills ---------- */
+  .pill {
+    display: inline-flex; align-items: center; gap: 5px;
+    padding: 3px 10px; border-radius: 99px; font-size: 12px; font-weight: 700;
+    white-space: nowrap; border: 1px solid transparent;
+  }
+  .pill.g { background: var(--ok-soft); color: var(--ok); border-color: var(--ok-line); }
+  .pill.w { background: var(--warn-soft); color: var(--warn); border-color: var(--warn-line); }
+  .pill.b { background: var(--err-soft); color: var(--err); border-color: var(--err-line); }
+  .pill.n { background: var(--card-2); color: var(--muted); border-color: var(--line); }
+  .pill.brand { background: var(--accent-soft); color: var(--accent-d); border-color: var(--accent-line); }
+  .pill.split-badge { background: linear-gradient(135deg, #2563eb, #4f46e5); color: #fff; border-radius: 8px; padding: 4px 11px; }
+  .pill.claude-badge { background: #15803d; color: #fff; border-radius: 7px; font-size: 11px; padding: 2px 8px; }
+  :root[data-theme="dark"] .pill.claude-badge { background: #16a34a; }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .pill.claude-badge { background: #16a34a; } }
 
-  .seg { display: inline-flex; padding: 3px; gap: 3px; background: var(--bg); border: 1px solid var(--line); border-radius: 11px; flex-wrap: wrap; }
-  .seg button, .seg label { border: 0; background: transparent; color: var(--muted); font: inherit; font-size: 14px; font-weight: 600;
-    padding: 7px 16px; border-radius: 8px; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; }
+  /* ---------- Forms ---------- */
+  label.f { display: block; font-size: 12.5px; font-weight: 700; color: var(--muted); margin: 12px 0 6px; }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0 14px; }
+  .grid > *, .groups > *, .tri-grid > *, .cs-grid > *, .env-mini > *, .check > * { min-width: 0; }
+  input[type=text], input[type=password], textarea {
+    width: 100%; padding: 10.5px 13px; border: 1px solid var(--line-2); border-radius: 10px;
+    background: var(--card-2); color: var(--text); font-size: 14px;
+    transition: border-color .15s, box-shadow .15s, background .15s;
+  }
+  input[type=text]:focus, input[type=password]:focus, textarea:focus {
+    outline: none; border-color: var(--accent); background: var(--card);
+    box-shadow: 0 0 0 3px var(--accent-soft);
+  }
+  .pass-wrap { position: relative; }
+  .pass-wrap input { padding-right: 40px; }
+  .pass-eye {
+    position: absolute; right: 7px; top: 50%; transform: translateY(-50%);
+    width: 30px; height: 30px; border: 0; border-radius: 7px;
+    background: transparent; color: var(--faint); cursor: pointer;
+    display: inline-flex; align-items: center; justify-content: center;
+  }
+  .pass-eye:hover { color: var(--text); background: var(--card-3); }
+  details.more { margin-top: 14px; }
+  details.more > summary {
+    cursor: pointer; color: var(--accent-d); font-weight: 700; font-size: 13.5px;
+    display: inline-flex; align-items: center; gap: 6px;
+  }
+
+  .seg {
+    display: inline-flex; padding: 3.5px; gap: 4px;
+    background: var(--card-2); border: 1px solid var(--line); border-radius: 12px; flex-wrap: wrap;
+  }
+  .seg button, .seg label {
+    border: 0; background: transparent; color: var(--muted); font: inherit;
+    font-size: 13.5px; font-weight: 700; padding: 7px 15px; border-radius: 9px;
+    cursor: pointer; display: inline-flex; align-items: center; gap: 6px;
+    transition: all .15s;
+  }
   .seg input { position: absolute; opacity: 0; pointer-events: none; }
-  .seg button[aria-pressed="true"], .seg label:has(input:checked) { background: var(--card); color: var(--text); box-shadow: 0 1px 3px rgba(0,0,0,.12); }
-  .seg.big { display: grid; grid-template-columns: repeat(4, 1fr); width: 100%; }
-  .seg.big button { justify-content: center; padding: 10px 6px; flex-direction: column; gap: 2px; font-size: 13.5px; }
-  .seg.big button .ic { font-size: 20px; line-height: 1.2; }
-  .protoRow { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 14px; margin-top: 14px; }
+  .seg button[aria-pressed="true"], .seg label:has(input:checked) {
+    background: var(--card); color: var(--text);
+    box-shadow: 0 1px 4px rgba(15, 23, 42, .12), 0 0 0 1px var(--line);
+  }
+  .seg.big { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); width: 100%; }
+  .seg.big button { justify-content: center; padding: 11px 8px; gap: 7px; }
+  .seg.big button svg { width: 17px; height: 17px; }
+  .seg.big button[aria-pressed="true"] svg { color: var(--accent); }
+  .protoRow { display: flex; align-items: center; flex-wrap: wrap; gap: 10px 14px; margin-top: 15px; }
   .protoRow .muted { flex: 1; min-width: 200px; }
 
   .parsed { margin-top: 14px; border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
-  .parsed .head { padding: 10px 14px; font-weight: 600; font-size: 14px; }
+  .parsed .head { padding: 10px 14px; font-weight: 700; font-size: 13.5px; }
+  .parsed.ok { border-color: var(--ok-line); }
   .parsed.ok .head { background: var(--ok-soft); color: var(--ok); }
+  .parsed.bad { border-color: var(--err-line); }
   .parsed.bad .head { background: var(--err-soft); color: var(--err); }
-  .parsed.idle .head { background: var(--bg); color: var(--muted); font-weight: 500; }
-  .parsed dl { display: grid; grid-template-columns: repeat(4, 1fr); margin: 0; }
-  .parsed dl div { padding: 10px 14px; border-top: 1px solid var(--line); min-width: 0; }
-  .parsed dl div + div { border-left: 1px solid var(--line); }
-  .parsed dt { font-size: 12px; color: var(--faint); }
-  .parsed dd { margin: 0; font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 13.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  @media (max-width: 560px) { .parsed dl { grid-template-columns: 1fr 1fr; } .parsed dl div:nth-child(3) { border-left: 0; } }
+  .parsed.idle .head { background: var(--card-2); color: var(--muted); font-weight: 500; }
 
-  /* ---------- 规则 ---------- */
+  /* ---------- Rules Selection (Step 2) ---------- */
   .chips { display: flex; flex-wrap: wrap; gap: 6px; }
-  .chip { font-size: 12.5px; background: var(--accent-soft); color: var(--accent); border-radius: 999px; padding: 3px 11px; }
-  details.more { margin-top: 14px; }
+  .chip {
+    font-size: 12.5px; font-weight: 600; background: var(--accent-soft);
+    color: var(--accent-d); border: 1px solid var(--accent-line);
+    border-radius: 99px; padding: 3px 11px;
+  }
   .groups { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 12px; }
-  @media (max-width: 560px) { .groups { grid-template-columns: 1fr; } }
-  .grp { display: flex; gap: 12px; align-items: flex-start; padding: 12px 14px; border: 1px solid var(--line); border-radius: 12px; cursor: pointer; transition: border-color .15s, background .15s; }
+  .grp {
+    display: flex; gap: 11px; align-items: flex-start; padding: 12px 14px;
+    border: 1px solid var(--line); border-radius: 12px; background: var(--card-2);
+    cursor: pointer; transition: border-color .15s, background .15s;
+  }
+  .grp:hover { border-color: var(--line-2); }
   .grp:has(input:checked) { border-color: var(--accent-line); background: var(--accent-soft); }
-  .grp input { appearance: none; -webkit-appearance: none; flex: none; width: 36px; height: 21px; margin: 2px 0 0; border-radius: 999px; background: var(--line); position: relative; cursor: pointer; transition: background .15s; }
-  .grp input::after { content: ""; position: absolute; top: 2px; left: 2px; width: 17px; height: 17px; border-radius: 50%; background: #fff; box-shadow: 0 1px 2px rgba(0,0,0,.25); transition: transform .15s; }
+  .grp input {
+    appearance: none; -webkit-appearance: none; flex: none;
+    width: 36px; height: 21px; margin: 2px 0 0; border-radius: 99px;
+    background: var(--line-2); position: relative; cursor: pointer; transition: background .15s;
+  }
+  .grp input::after {
+    content: ""; position: absolute; top: 2px; left: 2px; width: 17px; height: 17px;
+    border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgba(0, 0, 0, .25);
+    transition: transform .15s;
+  }
   .grp input:checked { background: var(--accent); }
   .grp input:checked::after { transform: translateX(15px); }
-  .grp b { display: block; font-size: 14px; }
-  .grp small { color: var(--muted); font-size: 12px; word-break: break-all; line-height: 1.5; display: block; }
-  .tag { font-size: 11px; color: var(--faint); border: 1px solid var(--line); border-radius: 6px; padding: 0 5px; margin-left: 6px; font-weight: 500; }
+  .grp b { display: block; font-size: 13.5px; color: var(--text); }
+  .grp small { color: var(--muted); font-size: 12px; overflow-wrap: break-word; line-height: 1.48; display: block; margin-top: 2px; }
+  .tag { font-size: 10.5px; color: var(--faint); border: 1px solid var(--line-2); border-radius: 6px; padding: 0 5px; margin-left: 6px; font-weight: 600; }
 
-  /* ---------- 设备 / 软件 ---------- */
+  /* ---------- Device & Client Steps (Step 3) ---------- */
   .apps { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 16px 0 4px; }
-  .apps .muted { margin-right: 2px; }
-  .app { border: 1px solid var(--line); background: var(--card); color: var(--text); font: inherit; font-size: 14px; font-weight: 600;
-    border-radius: 999px; padding: 6px 14px; cursor: pointer; }
-  .app small { font-weight: 500; color: var(--faint); margin-left: 4px; }
-  .app[aria-pressed="true"] { border-color: var(--accent); background: var(--accent); color: var(--accent-ink); }
-  .app[aria-pressed="true"] small { color: inherit; opacity: .8; }
+  .app {
+    border: 1px solid var(--line); background: var(--card-2); color: var(--text);
+    font: inherit; font-size: 13.5px; font-weight: 700; border-radius: 99px;
+    padding: 6px 14px; cursor: pointer; transition: all .15s;
+  }
+  .app:hover { border-color: var(--accent-line); }
+  .app small { font-weight: 600; color: var(--faint); margin-left: 5px; font-size: 11.5px; }
+  .app[aria-pressed="true"] {
+    border-color: var(--accent); background: linear-gradient(135deg, var(--accent), var(--accent-d));
+    color: #fff; box-shadow: 0 2px 8px rgba(79, 70, 229, .26);
+  }
+  .app[aria-pressed="true"] small { color: rgba(255, 255, 255, .86); }
   .panel { margin-top: 18px; border-top: 1px solid var(--line); padding-top: 18px; }
-  .panel h3 { font-size: 17px; margin: 0 0 2px; }
-  .panel .before { font-size: 13.5px; color: var(--muted); background: var(--bg); border-radius: 10px; padding: 10px 14px; margin: 12px 0 0; }
+  .panel h3 { font-size: 16.5px; font-weight: 800; margin: 0 0 2px; }
+  .panel .before {
+    font-size: 13.5px; color: var(--muted); background: var(--card-2);
+    border: 1px solid var(--line); border-radius: 10px; padding: 10px 14px; margin: 12px 0 0;
+  }
   .panel .before b { color: var(--text); }
 
   ol.steps { list-style: none; counter-reset: s; padding: 0; margin: 16px 0 0; }
   ol.steps > li { counter-increment: s; position: relative; padding: 0 0 18px 42px; }
-  ol.steps > li::before { content: counter(s); position: absolute; left: 0; top: 0; width: 28px; height: 28px; border-radius: 50%;
-    display: grid; place-items: center; font-weight: 700; font-size: 13.5px; background: var(--card); color: var(--accent); border: 2px solid var(--accent-line); }
-  ol.steps > li::after { content: ""; position: absolute; left: 14px; top: 32px; bottom: 4px; width: 2px; background: var(--line); }
+  ol.steps > li::before {
+    content: counter(s); position: absolute; left: 0; top: 0; width: 28px; height: 28px; border-radius: 50%;
+    display: grid; place-items: center; font-weight: 800; font-size: 13px;
+    background: var(--accent-soft); color: var(--accent-d); border: 1.5px solid var(--accent-line);
+  }
+  ol.steps > li::after { content: ""; position: absolute; left: 13.5px; top: 32px; bottom: 4px; width: 1.5px; background: var(--line); }
   ol.steps > li:last-child { padding-bottom: 0; }
   ol.steps > li:last-child::after { display: none; }
-  ol.steps > li > b:first-child { display: block; font-size: 15px; margin-bottom: 2px; }
-  ol.steps p { margin: 4px 0; }
-  .path { display: inline; font-weight: 600; }
+  ol.steps > li > b:first-child { display: block; font-size: 14.5px; margin-bottom: 3px; }
+  ol.steps p { margin: 4px 0; font-size: 14px; color: var(--muted); }
+  ol.steps p b { color: var(--text); }
+  .path { display: inline; font-weight: 700; color: var(--text); }
   .path i { font-style: normal; color: var(--faint); margin: 0 3px; font-weight: 400; }
 
   .btns { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0 2px; }
-  button.btn { cursor: pointer; border: 1px solid transparent; border-radius: 10px; padding: 10px 18px; font: inherit; font-size: 14.5px; font-weight: 700;
-    background: var(--accent); color: var(--accent-ink); transition: filter .15s, transform .05s; }
-  button.btn:hover:not(:disabled) { filter: brightness(1.07); }
-  button.btn:active:not(:disabled) { transform: translateY(1px); }
-  button.btn.ghost { background: var(--card); color: var(--accent); border-color: var(--accent-line); }
-  button.btn.done { background: var(--ok); color: #fff; border-color: transparent; }
-  button.btn:disabled { opacity: .4; cursor: not-allowed; }
+  button.btn, a.btn {
+    cursor: pointer; border: 1px solid transparent; border-radius: 10px;
+    padding: 9px 16px; font: inherit; font-size: 13.5px; font-weight: 700;
+    background: linear-gradient(135deg, var(--accent), var(--accent-d));
+    color: var(--accent-ink); text-decoration: none !important;
+    display: inline-flex; align-items: center; gap: 6px;
+    box-shadow: 0 2px 8px rgba(79, 70, 229, .22);
+    transition: transform .12s, filter .15s, border-color .15s, background .15s;
+  }
+  button.btn:hover:not(:disabled), a.btn:hover { filter: brightness(1.06); transform: translateY(-1px); }
+  button.btn:active:not(:disabled) { transform: translateY(0); }
+  button.btn.ghost, a.btn.ghost {
+    background: var(--card); color: var(--text); border-color: var(--line-2);
+    box-shadow: none;
+  }
+  button.btn.ghost:hover:not(:disabled), a.btn.ghost:hover {
+    border-color: var(--accent); color: var(--accent-d); background: var(--accent-soft); filter: none;
+  }
+  button.btn.sm { padding: 5px 11px; font-size: 12.5px; border-radius: 8px; }
+  button.btn.done { background: var(--ok); color: #fff; border-color: transparent; box-shadow: none; }
+  button.btn:disabled { opacity: .42; cursor: not-allowed; transform: none; box-shadow: none; }
 
-  .note { border-radius: 10px; padding: 10px 14px; font-size: 13.5px; margin: 10px 0 0; border: 1px solid; }
+  .note {
+    border-radius: 11px; padding: 11px 14px; font-size: 13px; margin: 12px 0 0;
+    border: 1px solid; line-height: 1.6;
+  }
   .note.warn { background: var(--warn-soft); color: var(--warn); border-color: var(--warn-line); }
   .note.info { background: var(--accent-soft); color: var(--text); border-color: var(--accent-line); }
   .note b { color: inherit; }
-  .qrbox { display: flex; gap: 16px; align-items: center; flex-wrap: wrap; margin-top: 8px; }
-  #qr { background: #fff; padding: 10px; border-radius: 12px; border: 1px solid var(--line); min-width: 120px; min-height: 120px; display: grid; place-items: center; }
-  #qr img, #qr canvas { display: block; }
-  .kv { display: grid; grid-template-columns: auto 1fr; gap: 4px 12px; margin: 8px 0 0; font-size: 14px; }
-  .kv dt { color: var(--muted); }
-  .kv dd { margin: 0; }
 
-  /* ---------- 检查 ---------- */
+  .qrbox { display: flex; gap: 16px; align-items: center; flex-wrap: wrap; margin-top: 10px; }
+  #qr {
+    background: #fff; padding: 10px; border-radius: 12px; border: 1px solid var(--line);
+    min-width: 120px; min-height: 120px; display: grid; place-items: center;
+  }
+  #qr img, #qr canvas { display: block; }
+  .kv { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 6px 12px; margin: 10px 0 0; font-size: 13.5px; align-items: center; }
+  .kv dt { color: var(--muted); }
+  .kv dd { margin: 0; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+
+  /* ---------- Step 4: Live Claude Exit & 20-Domain Split Tester ---------- */
+  .test-bar {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+    margin-bottom: 14px;
+  }
+  .test-acts { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
+
+  /* 3-Exit Comparison Strip */
+  .tri-wrap {
+    border: 1px solid var(--line); border-radius: 14px; background: var(--card-2);
+    padding: 14px; margin-bottom: 14px;
+  }
+  .tri-hd {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+    margin-bottom: 11px;
+  }
+  .tri-hd-title {
+    font-size: 13.5px; font-weight: 800; color: var(--text);
+    display: inline-flex; align-items: center; gap: 7px;
+  }
+  .tri-hd-title svg { color: var(--accent-d); }
+  .tri-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+  .tri-card {
+    background: var(--card); border: 1px solid var(--line); border-radius: 12px;
+    padding: 13px 14px; display: flex; flex-direction: column; gap: 5px;
+    transition: border-color .15s, transform .15s;
+  }
+  .tri-card:hover { border-color: var(--accent-line); transform: translateY(-1px); }
+  .tri-card.claude {
+    background: linear-gradient(180deg, color-mix(in srgb, var(--ok) 9%, var(--card)), var(--card));
+    border-color: var(--ok-line);
+  }
+  .tri-top { display: flex; align-items: center; justify-content: space-between; gap: 6px; min-height: 22px; }
+  .tri-lbl { font-size: 12px; font-weight: 700; color: var(--faint); }
+  .tri-ip { font-family: var(--mono); font-size: 16px; font-weight: 800; color: var(--text); word-break: break-all; line-height: 1.3; }
+  .tri-geo { font-size: 12.5px; color: var(--muted); display: flex; align-items: center; gap: 5px; flex-wrap: wrap; }
+  .tri-org { font-size: 11.5px; color: var(--faint); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .tri-foot {
+    margin-top: 4px; padding-top: 7px; border-top: 1px dashed var(--line);
+    display: flex; align-items: center; justify-content: space-between; gap: 6px;
+    font-size: 11.5px; color: var(--faint);
+  }
+  .tri-foot a { color: var(--accent-d); font-weight: 700; }
+
+  /* 20-Domain Claude Split Consistency Matrix */
+  .cs-box {
+    border: 1px solid var(--line); border-radius: 14px; background: var(--card-2);
+    padding: 14px; margin-bottom: 14px;
+  }
+  .cs-summary {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+    padding: 11px 13px; border-radius: 11px; background: var(--card); border: 1px solid var(--line);
+    margin-bottom: 11px; font-size: 13px;
+  }
+  .cs-summary.ok { background: var(--ok-soft); border-color: var(--ok-line); }
+  .cs-summary.warn { background: var(--warn-soft); border-color: var(--warn-line); }
+  .cs-summary-txt { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-weight: 600; color: var(--text); }
+  .cat-pills { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 10px; }
+  .cat-pill {
+    padding: 4px 11px; border-radius: 99px; border: 1px solid var(--line);
+    background: var(--card); color: var(--muted); font-size: 12px; font-weight: 700; cursor: pointer;
+    transition: all .15s;
+  }
+  .cat-pill:hover { border-color: var(--accent-line); color: var(--text); }
+  .cat-pill.on { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .cs-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+  .cs-tile {
+    background: var(--card); border: 1px solid var(--line); border-radius: 10px;
+    padding: 9px 11px; display: flex; flex-direction: column; gap: 4px;
+    cursor: pointer; text-align: left; transition: border-color .15s, transform .15s;
+  }
+  .cs-tile:hover { border-color: var(--accent-line); transform: translateY(-1px); }
+  .cs-tile.leak { border-color: var(--err-line); background: var(--err-soft); }
+  .cs-top { display: flex; align-items: center; justify-content: space-between; gap: 5px; min-width: 0; }
+  .cs-dom { font-family: var(--mono); font-size: 11.5px; font-weight: 700; color: var(--text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .cs-cat { font-size: 10px; font-weight: 700; color: var(--faint); background: var(--card-2); border: 1px solid var(--line); padding: 1px 5px; border-radius: 99px; flex-shrink: 0; }
+  .cs-mid { display: flex; align-items: center; justify-content: space-between; gap: 5px; font-size: 11.5px; }
+  .cs-ip { font-family: var(--mono); font-weight: 700; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .cs-st { font-size: 11px; font-weight: 800; flex-shrink: 0; }
+  .cs-st.g { color: var(--ok); }
+  .cs-st.b { color: var(--err); }
+  .cs-st.n { color: var(--faint); }
+  .cs-meta { font-size: 10.5px; color: var(--faint); display: flex; justify-content: space-between; gap: 5px; }
+
+  /* Compact Env Check (Timezone + WebRTC) */
+  .env-mini { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 14px; }
+  .env-tile {
+    background: var(--card-2); border: 1px solid var(--line); border-radius: 12px;
+    padding: 12px 14px; display: flex; flex-direction: column; gap: 6px; font-size: 13px;
+  }
+  .env-tile-hd { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-weight: 700; color: var(--text); }
+  .env-tile-bd { color: var(--muted); font-size: 12.5px; line-height: 1.5; }
+
+  /* Terminal & Browser Verification Subcards */
   .check { display: grid; gap: 10px; }
-  .check > div { border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; }
-  .check h4 { margin: 0 0 4px; font-size: 14.5px; }
-  footer { text-align: center; color: var(--faint); font-size: 13px; margin-top: 32px; }
-  #toast { position: fixed; left: 50%; bottom: 24px; transform: translate(-50%, 20px); opacity: 0; pointer-events: none;
-    background: var(--text); color: var(--bg); padding: 9px 16px; border-radius: 10px; font-size: 14px; font-weight: 600; transition: all .2s; z-index: 10; }
+  .check > div {
+    background: var(--card-2); border: 1px solid var(--line); border-radius: 12px; padding: 13px 15px;
+  }
+  .check h4 {
+    margin: 0 0 6px; font-size: 14px; font-weight: 800;
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  }
+  .check h4 span { display: inline-flex; align-items: center; gap: 7px; }
+  .check h4 svg { color: var(--accent-d); }
+  .cmd-row { position: relative; }
+  .cmd-row pre { padding-right: 74px; }
+  .cmd-copy { position: absolute; right: 8px; top: 8px; }
+
+  /* ---------- Interactive Rules Modal ---------- */
+  .modal-backdrop {
+    position: fixed; inset: 0; z-index: 120;
+    background: rgba(8, 11, 18, .68); backdrop-filter: blur(7px); -webkit-backdrop-filter: blur(7px);
+    display: flex; align-items: center; justify-content: center; padding: 18px;
+  }
+  .modal-backdrop[hidden] { display: none; }
+  .modal-box {
+    width: 100%; max-width: 820px; max-height: 90vh;
+    background: var(--card); border: 1px solid var(--line); border-radius: 18px;
+    box-shadow: 0 24px 64px rgba(0, 0, 0, .42);
+    display: flex; flex-direction: column; overflow: hidden;
+  }
+  .modal-hd {
+    padding: 16px 20px; border-bottom: 1px solid var(--line);
+    background: linear-gradient(180deg, var(--accent-soft), transparent);
+    display: flex; align-items: flex-start; justify-content: space-between; gap: 12px;
+  }
+  .modal-hd h3 { margin: 0; font-size: 16.5px; font-weight: 800; display: flex; align-items: center; gap: 8px; }
+  .modal-hd p { margin: 4px 0 0; font-size: 12.5px; color: var(--muted); }
+  .modal-close {
+    width: 32px; height: 32px; border-radius: 9px; border: 1px solid var(--line);
+    background: var(--card-2); color: var(--muted); font-size: 18px; line-height: 1;
+    cursor: pointer; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;
+  }
+  .modal-close:hover { border-color: var(--accent); color: var(--text); }
+  .modal-bd { padding: 16px 20px 20px; overflow-y: auto; display: flex; flex-direction: column; gap: 12px; }
+  .rm-banner {
+    padding: 10px 13px; border-radius: 11px; font-size: 12.5px; font-weight: 600;
+    display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+  }
+  .rm-banner.g { background: var(--ok-soft); border: 1px solid var(--ok-line); }
+  .rm-banner.w { background: var(--warn-soft); border: 1px solid var(--warn-line); }
+  .rm-banner.n { background: var(--card-2); border: 1px solid var(--line); color: var(--muted); }
+  .rm-tabs { display: flex; gap: 6px; flex-wrap: wrap; }
+  .rm-tab {
+    padding: 6px 12px; border-radius: 9px; border: 1px solid var(--line);
+    background: var(--card-2); color: var(--muted); font-size: 12.5px; font-weight: 700; cursor: pointer;
+    transition: all .15s;
+  }
+  .rm-tab:hover { border-color: var(--accent-line); color: var(--text); }
+  .rm-tab.on { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .rm-controls {
+    display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+    padding: 10px 13px; border-radius: 11px; background: var(--card-2); border: 1px solid var(--line);
+  }
+  .rm-group-in { display: inline-flex; align-items: center; gap: 7px; font-size: 12.5px; font-weight: 700; color: var(--muted); }
+  .rm-group-in input {
+    width: 148px; height: 30px; padding: 0 9px; border-radius: 8px;
+    border: 1px solid var(--line-2); background: var(--card); color: var(--text);
+    font-family: var(--mono); font-size: 12.5px; font-weight: 700;
+  }
+  .rm-checks { display: flex; gap: 10px; flex-wrap: wrap; font-size: 12px; color: var(--muted); }
+  .rm-checks label { display: inline-flex; align-items: center; gap: 5px; cursor: pointer; font-weight: 600; }
+  .rm-checks input { accent-color: var(--accent); cursor: pointer; }
+  .rm-code-wrap { border: 1px solid var(--line); border-radius: 12px; overflow: hidden; background: var(--code-bg); }
+  .rm-code-hd {
+    padding: 9px 13px; border-bottom: 1px solid var(--line); background: var(--card-3);
+    display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+    font-size: 12px; color: var(--muted); font-weight: 700;
+  }
+  .rm-code-acts { display: flex; gap: 6px; flex-wrap: wrap; }
+  .rm-pre {
+    margin: 0; border: 0; border-radius: 0; max-height: 290px; padding: 13px 15px;
+    font-size: 12px; line-height: 1.62;
+  }
+
+  footer {
+    text-align: center; color: var(--faint); font-size: 13px; margin-top: 34px;
+    display: flex; align-items: center; justify-content: center; gap: 10px; flex-wrap: wrap;
+  }
+  #toast {
+    position: fixed; left: 50%; bottom: 24px; transform: translate(-50%, 20px); opacity: 0; pointer-events: none;
+    background: var(--text); color: var(--bg); padding: 9px 18px; border-radius: 99px;
+    font-size: 13.5px; font-weight: 700; transition: all .2s; z-index: 160;
+    box-shadow: 0 12px 28px rgba(0, 0, 0, .28);
+  }
   #toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+  /* ---------- Responsive ---------- */
+  @media (max-width: 820px) {
+    .tri-grid { grid-template-columns: 1fr; }
+    .cs-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .env-mini { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 600px) {
+    .topbar-in { padding: 0 12px; gap: 8px; }
+    .brand-tag { display: none; }
+    .nav-pill { padding: 0 9px; font-size: 12px; height: 31px; }
+    main { padding: 0 12px 64px; }
+    .hero { padding-top: 22px; }
+    .stepper { top: 62px; padding: 5px; margin: 16px 0 14px; }
+    .stepper a { font-size: 12px; padding: 6px 4px; gap: 5px; }
+    .stepper a .t-full { display: none; }
+    .stepper a .t-short { display: inline; }
+    .card { padding: 16px 14px; border-radius: 14px; }
+    .card.pre { padding: 13px 14px; }
+    .grid, .groups { grid-template-columns: 1fr; }
+    .seg.big { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .cs-grid { grid-template-columns: 1fr; }
+    .modal-backdrop { padding: 8px; }
+    .modal-hd { padding: 13px 14px; }
+    .modal-bd { padding: 13px 14px 16px; }
+  }
 </style>
 </head>
 <body>
+
+<header class="topbar">
+  <div class="topbar-in">
+    <a class="brand" href="#">
+      <span class="brand-mark"><svg viewBox="0 0 24 24"><path d="M3 10.5L12 3l9 7.5"/><path d="M5 9.5V20a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9.5"/><path d="M9.5 21v-6h5v6"/></svg></span>
+      <span>homeport</span>
+      <span class="brand-tag">住宅分流</span>
+    </a>
+    <nav class="top-nav" aria-label="快捷导航">
+      <a class="nav-pill cta" href="#s4"><svg class="ico" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M9 12l2 2 4-4"/></svg>Claude 实测</a>
+      <a class="nav-pill" href="https://github.com/0xkaka/homeport" target="_blank" rel="noopener"><svg class="ico" viewBox="0 0 24 24"><path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.4 5.4 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65S8.93 17.38 9 18v4"/><path d="M9 18c-4.51 2-5-2-7-2"/></svg>源码</a>
+      <button type="button" class="nav-pill" id="themeBtn" aria-label="切换主题">跟随系统</button>
+    </nav>
+  </div>
+</header>
+
 <main>
-  <header>
-    <div class="brand"><i>⌂</i>homeport</div>
-    <h1>让 Claude、Google 只看到<br>你的一个住宅 IP</h1>
-    <p class="lead">填上住宅代理，选好设备，复制粘贴到你的代理软件里。敏感网站固定走住宅 IP，其他网站照常走机场。</p>
+  <section class="hero">
+    <h1>让 Claude、Google 只看到<br><span class="grad-text">你的一个住宅 IP</span></h1>
+    <p class="lead">填上静态住宅代理，按设备一键生成分流脚本与规则，并直接在当前页面完成 Claude 三路出口与 20 域名一致性实测。敏感网站固定走住宅 IP，其余流量照常走机场。</p>
     <div class="badges">
-      <span class="badge">🔒 全部在你的浏览器里处理，不上传</span>
-      <span class="badge">💻 Mac · Windows · 📱 iPhone · iPad · 安卓</span>
-      <span class="badge"><a href="https://github.com/0xkaka/homeport" target="_blank" rel="noopener">详细教程 / 源码</a></span>
+      <span class="badge"><svg class="ico" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>纯浏览器本地生成，零上传</span>
+      <span class="badge"><svg class="ico" viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg>Mac · Windows · iPhone / iPad · 安卓</span>
+      <span class="badge"><svg class="ico" viewBox="0 0 24 24"><path d="M16 3h5v5M4 20L21 3M21 16v5h-5M15 15l6 6M4 4l5 5"/></svg>内置 Claude 20 域名分流实测</span>
     </div>
     <a class="buy" href="https://x.com/0xjackkk/status/2117862295397335283" target="_blank" rel="noopener">
-      <span>🛒</span><span><b>还没有住宅 IP？</b> 看这篇：便宜静态住宅 IP 购买教程</span><span class="arrow">→</span></a>
-  </header>
+      <span class="buy-ico"><svg class="ico" viewBox="0 0 24 24"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg></span>
+      <span><b>还没有住宅 IP？</b> 看这篇：便宜静态住宅 IP 购买教程</span>
+      <span class="arrow">→</span>
+    </a>
+  </section>
 
   <nav class="stepper" aria-label="进度">
     <ol>
-      <li><a href="#s1" id="st1"><span class="n"><span>1</span></span><span class="t">填住宅代理</span></a></li>
-      <li><a href="#s2" id="st2"><span class="n"><span>2</span></span><span class="t">选网站</span></a></li>
-      <li><a href="#s3" id="st3"><span class="n"><span>3</span></span><span class="t">导入软件</span></a></li>
-      <li><a href="#s4" id="st4"><span class="n"><span>4</span></span><span class="t">检查</span></a></li>
+      <li><a href="#s1" id="st1"><span class="n"><span>1</span></span><span class="t-full">填住宅代理</span><span class="t-short">代理</span></a></li>
+      <li><a href="#s2" id="st2"><span class="n"><span>2</span></span><span class="t-full">选网站</span><span class="t-short">网站</span></a></li>
+      <li><a href="#s3" id="st3"><span class="n"><span>3</span></span><span class="t-full">导入软件</span><span class="t-short">导入</span></a></li>
+      <li><a href="#s4" id="st4"><span class="n"><span>4</span></span><span class="t-full">Claude 实测</span><span class="t-short">实测</span></a></li>
     </ol>
   </nav>
 
   <section class="card pre">
     <details>
-      <summary>✅ 开始前，先确认这 3 件事</summary>
+      <summary><svg class="ico" style="color:var(--ok)" viewBox="0 0 24 24"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>开始前，先确认这 3 件事</summary>
       <ul class="checklist">
-        <li><b>有机场，而且现在能正常翻墙。</b>homeport 会借机场的节点当跳板，自动挑最快的那个，<b>任何机场、任何地区的节点都行</b>。</li>
-        <li><b>买好了一条静态住宅代理</b>（HTTP 或 SOCKS5），手里有：地址、端口、用户名、密码。</li>
-        <li><b>装好了代理软件，并且机场订阅已经导入：</b>Mac 用 Clash Party / Clash Verge Rev / 小火箭；Windows 用 Clash Verge Rev / Clash Party；iPhone、iPad 用小火箭；安卓用 FlClash。</li>
+        <li><label class="chk"><input type="checkbox"><span><b>有机场，而且现在能正常翻墙。</b>homeport 会借机场的节点当跳板，自动挑最快的那个，<b>任何机场、任何地区的节点都行</b>。</span></label></li>
+        <li><label class="chk"><input type="checkbox"><span><b>买好了一条静态住宅代理</b>（HTTP 或 SOCKS5），手里有：地址、端口、用户名、密码。</span></label></li>
+        <li><label class="chk"><input type="checkbox"><span><b>装好了代理软件，并且机场订阅已经导入：</b>Mac 用 Clash Party / Clash Verge Rev / 小火箭 / Surge；Windows 用 Clash Verge Rev / Clash Party；iPhone / iPad 用小火箭 / Surge / Loon；安卓用 FlClash。</span></label></li>
       </ul>
     </details>
   </section>
 
   <!-- ============ 1 ============ -->
   <section class="card" id="s1">
-    <h2><span class="n">1</span>填写住宅代理信息</h2>
-    <p class="desc">照着服务商后台，把下面四项填上。</p>
+    <div class="card-top">
+      <div>
+        <h2><span class="n">1</span>填写住宅代理信息</h2>
+        <p class="desc">照着服务商后台，把下面四项填上。</p>
+      </div>
+    </div>
     <div class="grid">
       <div><label class="f" for="host">地址</label><input type="text" id="host" placeholder="域名，如 p.webshare.io" autocomplete="off" spellcheck="false"></div>
       <div><label class="f" for="port">端口</label><input type="text" id="port" inputmode="numeric" placeholder="如 80" autocomplete="off"></div>
       <div><label class="f" for="user">用户名</label><input type="text" id="user" autocomplete="off" spellcheck="false"></div>
-      <div><label class="f" for="pass">密码</label><input type="text" id="pass" autocomplete="off" spellcheck="false"></div>
+      <div>
+        <label class="f" for="pass">密码</label>
+        <div class="pass-wrap">
+          <input type="password" id="pass" autocomplete="off" spellcheck="false">
+          <button type="button" class="pass-eye" id="passEye" title="显示 / 隐藏密码" aria-label="显示或隐藏密码">
+            <svg class="ico" viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+          </button>
+        </div>
+      </div>
     </div>
     <div class="note info"><b>用 Webshare 的：</b>先在后台代理列表上方把 <b>Connection Method</b> 切到 <b>Backbone Connection</b>（最稳定；别选 Rotating Proxy Endpoint，那个 IP 如果有问题，官方会自动换，换了你要去后台手动获取重新配置才行）。<br>
       然后照列表填：地址填 <b>Proxy Address</b>（如 <code>p.webshare.io</code>），<b>不是</b> Assigned IP；Assigned IP 是出口 IP，留着最后核对。</div>
@@ -243,13 +793,17 @@
       <div class="head" id="status">填好四项后，下面的按钮就能用了。</div>
     </div>
     <div id="ipWarn" class="note warn hidden"></div>
-
   </section>
 
   <!-- ============ 2 ============ -->
   <section class="card" id="s2">
-    <h2><span class="n">2</span>选哪些网站走住宅 IP</h2>
-    <p class="desc">不懂就保持默认，直接看第 3 步。</p>
+    <div class="card-top">
+      <div>
+        <h2><span class="n">2</span>选哪些网站走住宅 IP</h2>
+        <p class="desc">不懂就保持默认，直接看第 3 步。</p>
+      </div>
+      <span class="pill brand" id="ruleStat">共 64 条规则</span>
+    </div>
     <div class="chips" id="selSummary"></div>
     <details class="more" id="ruleBox">
       <summary>修改 / 添加网站</summary>
@@ -258,18 +812,21 @@
       <textarea id="custom" rows="3" placeholder="example.com&#10;another.net" spellcheck="false"></textarea>
       <p class="muted" style="margin:6px 0 0">高级：也可以写整条规则，如 <code>DOMAIN-KEYWORD,openai</code>、<code>IP-CIDR,1.2.3.0/24</code>，策略会自动补上。</p>
     </details>
-    <p id="ruleStat" class="muted" style="margin:10px 0 0"></p>
   </section>
 
   <!-- ============ 3 ============ -->
   <section class="card" id="s3">
-    <h2><span class="n">3</span>选设备和软件，照着做</h2>
-    <p class="desc">已按你的设备自动选好，不对就手动点。</p>
+    <div class="card-top">
+      <div>
+        <h2><span class="n">3</span>选设备和软件，照着做</h2>
+        <p class="desc">已按你的设备自动选好，不对就手动点。</p>
+      </div>
+    </div>
     <div class="seg big" role="group" aria-label="设备">
-      <button data-dev="mac"><span class="ic">💻</span>Mac</button>
-      <button data-dev="win"><span class="ic">🪟</span>Windows</button>
-      <button data-dev="ios"><span class="ic">📱</span>iPhone / iPad</button>
-      <button data-dev="android"><span class="ic">🤖</span>安卓</button>
+      <button type="button" data-dev="mac"><svg class="ico" viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M2 20h20"/></svg><span>Mac</span></button>
+      <button type="button" data-dev="win"><svg class="ico" viewBox="0 0 24 24"><rect x="3" y="3" width="8" height="8" rx="1"/><rect x="13" y="3" width="8" height="8" rx="1"/><rect x="3" y="13" width="8" height="8" rx="1"/><rect x="13" y="13" width="8" height="8" rx="1"/></svg><span>Windows</span></button>
+      <button type="button" data-dev="ios"><svg class="ico" viewBox="0 0 24 24"><rect x="6" y="2" width="12" height="20" rx="2.5"/><path d="M12 18h.01"/></svg><span>iPhone / iPad</span></button>
+      <button type="button" data-dev="android"><svg class="ico" viewBox="0 0 24 24"><rect x="5" y="9" width="14" height="10" rx="2"/><path d="M8 9V7a4 4 0 0 1 8 0v2M9 4l1.5 2M15 4l-1.5 2"/></svg><span>安卓</span></button>
     </div>
     <div class="apps" id="apps"></div>
 
@@ -279,7 +836,7 @@
       <p class="before"><b>开始前：</b>Clash Party 已装好，机场订阅已导入，现在能正常翻墙。</p>
       <ol class="steps">
         <li><b>复制脚本</b>
-          <div class="btns"><button class="btn" data-copy="mac">复制脚本</button><button class="btn ghost" data-dl="mac">或下载 homeport.js</button></div></li>
+          <div class="btns"><button type="button" class="btn" data-copy="mac">复制脚本</button><button type="button" class="btn ghost" data-dl="mac">或下载 homeport.js</button></div></li>
         <li><b>新建覆写</b>
           <p>左侧 <span class="path">覆写</span> → 右上角 <span class="path">＋</span> → <span class="path">新建 JavaScript</span>。把编辑框里原有的内容<b>全部删掉</b>，粘贴，保存。</p>
           <p class="muted">下载了文件的话，也可以在 ＋ 里选「导入」，选 homeport.js。</p></li>
@@ -290,7 +847,7 @@
           <p>左侧 <span class="path">内核设置</span> → 点重启（旋转箭头）。首页代理模式选 <b>规则</b>，<b>系统代理</b> 保持打开。</p>
           <p class="muted">想让 Claude 桌面版、Claude Code 这类不认系统代理的软件也走：再打开 <b>虚拟网卡（TUN）</b>，第一次会要求授权，点允许。</p></li>
       </ol>
-      <div class="note info">🪜 <b>跳板 = 你在机场里选的节点。</b>平时怎么选节点照旧，选哪个，住宅代理就经过哪个，网站看到的始终是住宅 IP。只是别选 🏠住宅出口-勿选。</div>
+      <div class="note info"><b>跳板 = 你在机场里选的节点。</b>平时怎么选节点照旧，选哪个，住宅代理就经过哪个，网站看到的始终是住宅 IP。只是别选 <code>🏠住宅出口-勿选</code>。</div>
       <details class="more"><summary>看一眼生成的内容</summary><pre id="pre-mac"></pre></details>
     </div>
 
@@ -300,7 +857,7 @@
       <p class="before"><b>开始前：</b>Clash Verge Rev 已装好，机场订阅已导入，现在能正常翻墙。</p>
       <ol class="steps">
         <li><b>复制脚本</b>
-          <div class="btns"><button class="btn" data-copy="win">复制脚本</button></div></li>
+          <div class="btns"><button type="button" class="btn" data-copy="win">复制脚本</button></div></li>
         <li><b>打开扩展脚本</b>
           <p>左侧 <span class="path">订阅</span> → 在你的机场订阅卡片上 <b>右键</b> → <span class="path">扩展脚本</span>。</p>
           <p class="muted">没有这个菜单？用订阅页里的「全局扩展脚本」卡片 → 右键 → 编辑文件，效果一样。</p></li>
@@ -312,7 +869,7 @@
           <p><span class="path">设置</span> → 打开 <b>系统代理</b>（浏览器靠它走代理）。</p>
           <p class="muted">想让 Claude 桌面版、Claude Code 也走：再打开 <b>虚拟网卡模式（TUN）</b>。第一次会提示安装服务，点安装<span data-os="win">（需要管理员权限）</span>。</p></li>
       </ol>
-      <div class="note info">🪜 <b>跳板 = 你在机场里选的节点。</b>平时怎么选节点照旧，选哪个，住宅代理就经过哪个，网站看到的始终是住宅 IP。只是别选 🏠住宅出口-勿选。</div>
+      <div class="note info"><b>跳板 = 你在机场里选的节点。</b>平时怎么选节点照旧，选哪个，住宅代理就经过哪个，网站看到的始终是住宅 IP。只是别选 <code>🏠住宅出口-勿选</code>。</div>
       <div class="note info">Clash Verge Rev 的默认端口是 <b>7897</b>（不是 7890），终端检查时用 7897。</div>
       <details class="more"><summary>看一眼生成的内容</summary><pre id="pre-win"></pre></details>
     </div>
@@ -330,7 +887,7 @@
         <li><b>退出 v2rayN</b>
           <p>两个软件同时开会抢系统代理，用 Clash Verge Rev 时把 v2rayN 退出。</p></li>
         <li><b>按 Clash Verge Rev 的步骤做</b>
-          <div class="btns"><button class="btn" data-goapp="verge">切到 Clash Verge Rev 步骤 →</button></div></li>
+          <div class="btns"><button type="button" class="btn" data-goapp="verge">切到 Clash Verge Rev 步骤 →</button></div></li>
       </ol>
     </div>
 
@@ -340,7 +897,7 @@
       <p class="before"><b>开始前：</b>FlClash 版本 ≥ 0.8.85，机场订阅已导入，现在能正常翻墙。</p>
       <ol class="steps">
         <li><b>复制脚本</b>
-          <div class="btns"><button class="btn" data-copy="android">复制脚本</button></div></li>
+          <div class="btns"><button type="button" class="btn" data-copy="android">复制脚本</button></div></li>
         <li><b>添加脚本</b>
           <p><span class="path">工具<i>›</i>进阶配置<i>›</i>脚本</span> → 右下 <span class="path">＋</span>。名字填 <code>homeport</code>，内容粘贴，保存。</p></li>
         <li><b>在订阅里选中脚本</b>
@@ -349,7 +906,7 @@
         <li><b>重新连接</b>
           <p>回 <span class="path">仪表盘</span>，关掉再打开连接。</p></li>
       </ol>
-      <div class="note info">🪜 <b>跳板 = 你在机场里选的节点。</b>平时怎么选节点照旧，选哪个，住宅代理就经过哪个，网站看到的始终是住宅 IP。只是别选 🏠住宅出口-勿选。</div>
+      <div class="note info"><b>跳板 = 你在机场里选的节点。</b>平时怎么选节点照旧，选哪个，住宅代理就经过哪个，网站看到的始终是住宅 IP。只是别选 <code>🏠住宅出口-勿选</code>。</div>
       <details class="more"><summary>看一眼生成的内容</summary><pre id="pre-android"></pre></details>
     </div>
 
@@ -360,21 +917,21 @@
       <ol class="steps">
         <li><b>装规则模块（趁现在网络正常先装）</b>
           <p>底部 <span class="path">配置<i>›</i>模块</span> → 右上角 <span class="path">＋</span>，粘贴模块链接 → 下载。</p>
-          <div class="btns"><button class="btn ghost" data-copy="iosmod">复制模块链接</button></div>
+          <div class="btns"><button type="button" class="btn ghost" data-copy="iosmod">复制模块链接</button></div>
           <div id="iosCustom" class="hidden">
             <div class="note info">你改过第 2 步的网站选择，要把模块换成你的版本：模块列表里点开 homeport → 编辑 → 全选删掉 → 粘贴下面的内容 → 保存。以后别点这个模块的「更新」。</div>
-            <div class="btns"><button class="btn" data-copy="iostext">复制我的模块内容</button></div>
+            <div class="btns"><button type="button" class="btn" data-copy="iostext">复制我的模块内容</button></div>
             <details class="more"><summary>看一眼</summary><pre id="pre-ios"></pre></details>
           </div></li>
         <li><b>加住宅节点</b>
           <div data-os="ios">
             <p><b>方法 A：扫码。</b>用另一台设备打开本页，小火箭首页左上角扫码图标扫下面的码。在手机上看本页的话，点「复制节点链接」再打开小火箭，一般会自动弹出「添加节点」。</p>
             <div class="qrbox"><div id="qr"></div>
-              <div class="btns"><button class="btn" data-copy="iosnode">复制节点链接</button></div></div>
+              <div class="btns"><button type="button" class="btn" data-copy="iosnode">复制节点链接</button></div></div>
           </div>
           <div data-os="mac">
             <p><b>方法 A：复制链接。</b>点下面按钮，再切到小火箭，一般会自动弹出「添加节点」。没弹出来就用方法 B。</p>
-            <div class="btns"><button class="btn" data-copy="iosnode">复制节点链接</button></div>
+            <div class="btns"><button type="button" class="btn" data-copy="iosnode">复制节点链接</button></div>
           </div>
           <p style="margin-top:12px"><b>方法 B：手动。</b>首页右上角 <span class="path">＋</span>，类型选 <b id="m-type">HTTP</b>，照下面填：</p>
           <dl class="kv">
@@ -382,7 +939,7 @@
             <dt>端口</dt><dd><code id="m-port">-</code></dd>
             <dt>用户</dt><dd><code id="m-user">-</code></dd>
             <dt>密码</dt><dd><code id="m-pass">-</code></dd>
-            <dt>备注</dt><dd><code>🏠住宅出口-勿选</code> <button class="btn ghost" style="padding:2px 10px;font-size:13px" data-copy="remark">复制</button></dd>
+            <dt>备注</dt><dd><code>🏠住宅出口-勿选</code> <button type="button" class="btn ghost sm" data-copy="remark">复制</button></dd>
           </dl>
           <div class="note warn">备注必须一字不差（带房子图标），建议点「复制」。加完如果名字前出现<b>橙色圆点</b>，说明被选中了，<b>马上点回机场节点</b>。</div></li>
         <li><b>设跳板</b>
@@ -400,34 +957,127 @@
           <p>在现有配置里，把住宅代理命名为 <code>Claude</code>，或新建名为 <code>Claude</code> 的策略组并选中住宅代理。</p></li>
         <li><b>复制规则</b>
           <p>规则会根据第 2 步的网站选择生成。把它们粘贴到现有配置的 <code>[Rule]</code> 开头，再保存并重载配置。</p>
-          <div class="btns"><button class="btn" data-copy="profileRules">复制规则</button></div>
+          <div class="btns"><button type="button" class="btn" data-copy="profileRules">复制规则</button></div>
           <details class="more"><summary>预览规则</summary><pre id="pre-profile"></pre></details></li>
       </ol>
     </div>
   </section>
 
-  <!-- ============ 4 ============ -->
-  <section class="card" id="s4">
-    <h2><span class="n">4</span>检查是否成功</h2>
-    <p class="desc">每台设备看到的 IP 都应该<b>一模一样</b>，并且就是你住宅代理的 IP<span id="hostHint"></span>。</p>
+  <!-- ============ 4: LIVE CLAUDE EXIT & 20-DOMAIN SPLIT TESTER ============ -->
+  <section class="card featured" id="s4">
+    <div class="test-bar">
+      <div>
+        <h2><span class="n">4</span>实时检测 Claude 出口与分流</h2>
+        <p class="desc">导入配置后无需跳转，直接在本页核对三路出口 IP、20 个 Claude 关键域名是否全走住宅代理<span id="hostHint"></span>。</p>
+      </div>
+      <div class="test-acts">
+        <button type="button" class="btn ghost sm" id="hpMaskBtn">隐藏 IP</button>
+        <button type="button" class="btn ghost sm" id="hpRetestBtn"><svg class="ico" viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-2.64-6.36L21 8"/><path d="M21 3v5h-5"/></svg>重新检测</button>
+        <button type="button" class="btn sm" id="hpOpenRulesBtn">分流规则 →</button>
+      </div>
+    </div>
+
+    <!-- 4A. Three-Exit Comparison Strip -->
+    <div class="tri-wrap">
+      <div class="tri-hd">
+        <span class="tri-hd-title"><svg class="ico" viewBox="0 0 24 24"><path d="M16 3h5v5M4 20L21 3M21 16v5h-5M15 15l6 6M4 4l5 5"/></svg>三路出口实时对比</span>
+        <span class="pill n" id="triStatus">正在探测三路出口…</span>
+      </div>
+      <div class="tri-grid" id="triGrid"></div>
+    </div>
+
+    <!-- 4B. 20-Domain Claude Split Consistency Matrix -->
+    <div class="cs-box">
+      <div class="tri-hd">
+        <span class="tri-hd-title"><svg class="ico" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M9 12l2 2 4-4"/></svg>Claude 20 域名分流一致性检测</span>
+        <span class="pill n" id="csBadge">准备探测…</span>
+      </div>
+      <div class="cs-summary" id="csSummary">
+        <div class="cs-summary-txt">正在并发探测 Claude 核心、附属生态与人机验证 20 个域名的实际出口 IP…</div>
+      </div>
+      <div class="cat-pills" id="csCats"></div>
+      <div class="cs-grid" id="csGrid"></div>
+    </div>
+
+    <!-- 4C. Local Env Cross-Check (Timezone & WebRTC) -->
+    <div class="env-mini">
+      <div class="env-tile">
+        <div class="env-tile-hd"><span>浏览器时区 vs Claude 出口</span><span class="pill n" id="tzPill">检测中…</span></div>
+        <div class="env-tile-bd" id="tzDesc">正在比对本机系统时区与 Claude 出口 IP 时区…</div>
+      </div>
+      <div class="env-tile">
+        <div class="env-tile-hd"><span>WebRTC 真实 IP 泄露探测</span><span class="pill n" id="rtcPill">检测中…</span></div>
+        <div class="env-tile-bd" id="rtcDesc">正在通过 STUN 探测本地 ICE 候选地址…</div>
+      </div>
+    </div>
+
+    <!-- 4D. Browser QUIC & Terminal / Claude Code Verification -->
     <div class="check">
       <div>
-        <h4>🌐 浏览器</h4>
-        <p style="margin:0">打开 <a href="https://ipv4.webshare.io/" target="_blank" rel="noopener">ipv4.webshare.io</a>，页面上只有一行 IP。</p>
-        <p class="muted" data-dev-only="mac win" style="margin:6px 0 0">用 Chrome 的话还要关 QUIC：地址栏打开 <code>chrome://flags/#enable-quic</code> → 选 Disabled → 点 Relaunch。</p>
+        <h4><span><svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>浏览器 &amp; 备查链接</span></h4>
+        <p style="margin:0;font-size:13.5px;color:var(--muted)">也可手动打开 <a href="https://ipv4.webshare.io/" target="_blank" rel="noopener">ipv4.webshare.io</a> 核对纯 IP，或在 <a href="https://vpsding.com/ip/" target="_blank" rel="noopener">VPS叮 IP 实验室 ↗</a> 查完整 10 项黑名单、BGP 拓扑与纯净度评分。</p>
+        <p class="muted" data-dev-only="mac win" style="margin:6px 0 0">使用 Chrome 建议关闭 QUIC：地址栏打开 <code>chrome://flags/#enable-quic</code> → 选 <b>Disabled</b> → 点 Relaunch。</p>
       </div>
       <div data-dev-only="mac win">
-        <h4>⌨️ 终端 / Claude Code</h4>
-        <p style="margin:0" id="termHint"></p>
-        <pre id="termCmd"></pre>
+        <h4>
+          <span><svg class="ico" viewBox="0 0 24 24"><polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/></svg>终端 / Claude Code 自查</span>
+        </h4>
+        <p style="margin:0;font-size:13.5px;color:var(--muted)" id="termHint"></p>
+        <div class="cmd-row">
+          <pre id="termCmd"></pre>
+          <button type="button" class="btn ghost sm cmd-copy" id="copyTermBtn">复制</button>
+        </div>
+        <p class="muted" style="margin:8px 0 0">核对 Claude Code 实际出口：<code>curl -s https://api.anthropic.com/cdn-cgi/trace | grep -E '^(ip|loc|colo)='</code> <button type="button" class="btn ghost sm" id="copyTraceBtn" style="margin-left:4px">复制</button></p>
         <p class="muted" style="margin:6px 0 0">Claude Code 默认不走系统代理：开 TUN，或者按 <a href="https://github.com/0xkaka/homeport#8-claude-code终端chrome-的额外设置" target="_blank" rel="noopener">说明文档第 8 节</a> 设环境变量。</p>
       </div>
     </div>
-    <p class="muted" style="margin:14px 0 0">IP 不对？看 <a href="https://github.com/0xkaka/homeport#9-常见问题" target="_blank" rel="noopener">常见问题</a>。</p>
+    <p class="muted" style="margin:14px 0 0">出口 IP 不对或出现漏分流？先点上方「分流规则 →」补齐漏网域名，或看 <a href="https://github.com/0xkaka/homeport#9-常见问题" target="_blank" rel="noopener">常见问题</a>。</p>
   </section>
 
-  <footer>homeport · <a href="https://github.com/0xkaka/homeport" target="_blank" rel="noopener">GitHub</a></footer>
+  <footer>
+    <span>homeport</span>·
+    <a href="https://github.com/0xkaka/homeport" target="_blank" rel="noopener">GitHub</a>·
+    <a href="https://vpsding.com/ip/" target="_blank" rel="noopener">VPS叮 IP 实验室</a>
+  </footer>
 </main>
+
+<!-- Interactive Claude Split-Routing Rules Modal -->
+<div class="modal-backdrop" id="rulesModal" hidden role="dialog" aria-modal="true" aria-labelledby="rmTitle">
+  <div class="modal-box">
+    <div class="modal-hd">
+      <div>
+        <h3 id="rmTitle"><svg class="ico" style="color:var(--accent-d)" viewBox="0 0 24 24"><path d="M16 3h5v5M4 20L21 3M21 16v5h-5M15 15l6 6M4 4l5 5"/></svg>Claude 分流规则配置</h3>
+        <p>放在通用代理规则前面，确保 Claude 网页、API、登录与人机验证全部固定走同一个纯净出口节点。</p>
+      </div>
+      <button type="button" class="modal-close" id="rmClose" aria-label="关闭">×</button>
+    </div>
+    <div class="modal-bd">
+      <div class="rm-banner n" id="rmBanner"></div>
+      <div class="rm-tabs" id="rmTabs"></div>
+      <div class="rm-controls">
+        <label class="rm-group-in">策略组名：<input id="rmPolicy" value="Claude" maxlength="32" spellcheck="false"></label>
+        <div class="rm-checks" id="rmChecks">
+          <label><input type="checkbox" data-rgrp="core" checked>核心必需</label>
+          <label><input type="checkbox" data-rgrp="extra" checked>生态附属</label>
+          <label><input type="checkbox" data-rgrp="deps" checked>验证与支付依赖</label>
+          <label><input type="checkbox" data-rgrp="cidr" checked>Anthropic IP / ASN</label>
+        </div>
+      </div>
+      <div class="rm-code-wrap">
+        <div class="rm-code-hd">
+          <span id="rmCount">Clash / Mihomo</span>
+          <div class="rm-code-acts">
+            <button type="button" class="btn ghost sm" id="rmAddStep2" hidden>加到第 2 步自定义</button>
+            <button type="button" class="btn ghost sm" id="rmDl">下载文件</button>
+            <button type="button" class="btn sm" id="rmCopy">一键复制规则</button>
+          </div>
+        </div>
+        <pre class="rm-pre" id="rmPre"></pre>
+      </div>
+    </div>
+  </div>
+</div>
+
 <div id="toast" role="status"></div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
@@ -445,12 +1095,17 @@ fetch((location.protocol.startsWith("http") ? "" : BASE) + "flclash/homeport.js"
 
 const proto = () => document.querySelector("[name=proto]:checked").value;
 
-
 for (const k of ["host", "port", "user", "pass"]) $(k).addEventListener("input", () => render());
 document.querySelectorAll("[name=proto]").forEach((r) => r.addEventListener("change", () => {
   $("host").placeholder = proto() === "socks5" ? "域名或 IP，如 50.2.71.50" : "域名，如 p.webshare.io";
   render();
 }));
+
+// Password show/hide toggle
+$("passEye").addEventListener("click", () => {
+  const inp = $("pass");
+  inp.type = inp.type === "password" ? "text" : "password";
+});
 
 function read() {
   const v = { proto: proto(), host: $("host").value.trim(), port: $("port").value.trim(), user: $("user").value.trim(), pass: $("pass").value.trim() };
@@ -588,7 +1243,7 @@ function renderSummary() {
   const on = GROUPS.filter((g) => document.querySelector(`[data-g="${g.id}"]`).checked);
   const n = $("custom").value.split(/\n/).filter((l) => l.trim() && !l.trim().startsWith("#")).length;
   $("selSummary").innerHTML = on.map((g) => `<span class="chip">${g.name.replace(/（.*）/, "")}</span>`).join("") +
-    (n ? `<span class="chip">自定义 ${n} 条</span>` : "") + (on.length || n ? "" : '<span class="chip" style="color:var(--err);background:var(--err-soft)">一个都没选</span>');
+    (n ? `<span class="chip">自定义 ${n} 条</span>` : "") + (on.length || n ? "" : '<span class="chip" style="color:var(--err);background:var(--err-soft);border-color:var(--err-line)">一个都没选</span>');
   return on.length + n;
 }
 
@@ -607,7 +1262,7 @@ function render() {
   stepDone(3, !!v && copiedOnce);
   const isIP = v && /^\d+\.\d+\.\d+\.\d+$/.test(v.host);
   $("ipWarn").classList.toggle("hidden", !(isIP && v.proto === "http"));
-  $("ipWarn").innerHTML = '⚠️ <b>HTTP 代理的地址一般是域名。</b>如果后台同时有代理地址和 Assigned IP（比如 Webshare 的 <code>p.webshare.io</code>），要填代理地址，填出口 IP 会一直超时。如果后台只给了这一个 IP（IP:端口 形式），那就没问题。';
+  $("ipWarn").innerHTML = '<b>HTTP 代理的地址一般是域名。</b>如果后台同时有代理地址和 Assigned IP（比如 Webshare 的 <code>p.webshare.io</code>），要填代理地址，填出口 IP 会一直超时。如果后台只给了这一个 IP（IP:端口 形式），那就没问题。';
   if (!tpl.android) return;
   if (!v) {
     cur = null;
@@ -630,16 +1285,45 @@ function render() {
   $("pre-win").textContent = cur.win;
   $("pre-ios").textContent = cur.iostext;
   $("iosCustom").classList.toggle("hidden", cur.sel.isDefault);
-  $("ruleStat").innerHTML = `共 ${cur.sel.common.length} 条规则` + (cur.sel.android.length ? `（安卓另加 ${cur.sel.android.length} 条 App 规则）` : "") +
-    (cur.sel.bad.length ? `<br><span style="color:var(--err)">这几行没看懂，已忽略：${cur.sel.bad.map(esc).join("、")}</span>` : "");
+  $("ruleStat").innerHTML = `共 ${cur.sel.common.length} 条规则` + (cur.sel.android.length ? ` · 安卓 +${cur.sel.android.length}` : "") +
+    (cur.sel.bad.length ? `（已忽略 ${cur.sel.bad.length} 行）` : "");
   $("m-host").textContent = v.host; $("m-port").textContent = v.port;
   $("m-user").textContent = v.user; $("m-pass").textContent = v.pass;
-  $("hostHint").textContent = isIP ? `（一般就是 ${v.host}）` : "（服务商后台的 Assigned IP / 出口 IP）";
+  $("hostHint").textContent = isIP ? `（一般就是 ${v.host}）` : "（对照服务商后台的 Assigned IP）";
   $("qr").innerHTML = "";
   if (window.QRCode) new QRCode($("qr"), { text: cur.iosnode, width: 180, height: 180 });
   else $("qr").textContent = "二维码组件没加载出来，请用方法 B 手动添加。";
   renderCheck(v);
 }
+
+/* ---------- 主题切换 ---------- */
+const store = {
+  get(k) { try { return localStorage.getItem(k); } catch { return null; } },
+  set(k, v) { try { localStorage.setItem(k, v); } catch {} },
+  del(k) { try { localStorage.removeItem(k); } catch {} },
+};
+const THEME_MODES = ["system", "dark", "light"];
+const THEME_ICONS = {
+  system: '<svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 3v18a9 9 0 0 0 0-18z" fill="currentColor" stroke="none"/></svg>跟随系统',
+  dark: '<svg class="ico" viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>暗色',
+  light: '<svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>亮色',
+};
+function applyTheme(mode) {
+  if (mode === "dark" || mode === "light") {
+    document.documentElement.dataset.theme = mode;
+    store.set("hp-theme", mode);
+  } else {
+    delete document.documentElement.dataset.theme;
+    store.del("hp-theme");
+    mode = "system";
+  }
+  $("themeBtn").innerHTML = THEME_ICONS[mode];
+}
+applyTheme(store.get("hp-theme") || "system");
+$("themeBtn").addEventListener("click", () => {
+  const curMode = store.get("hp-theme") || "system";
+  applyTheme(THEME_MODES[(THEME_MODES.indexOf(curMode) + 1) % THEME_MODES.length]);
+});
 
 /* ---------- 设备 / 软件 ---------- */
 const APPS = {
@@ -649,10 +1333,6 @@ const APPS = {
   android: [["flclash", "FlClash"]],
 };
 const state = { dev: "mac", app: "party" };
-const store = {
-  get(k) { try { return localStorage.getItem(k); } catch { return null; } },
-  set(k, v) { try { localStorage.setItem(k, v); } catch {} },
-};
 
 function pick(dev, app) {
   state.dev = dev;
@@ -662,7 +1342,7 @@ function pick(dev, app) {
   document.querySelectorAll("[data-dev]").forEach((b) => b.setAttribute("aria-pressed", b.dataset.dev === dev));
   $("apps").innerHTML = list.length > 1
     ? '<span class="muted">你用的软件：</span>' + list.map(([id, name, tag]) =>
-      `<button class="app" data-app-btn="${id}" aria-pressed="${id === state.app}">${name}${tag ? `<small>${tag}</small>` : ""}</button>`).join("")
+      `<button type="button" class="app" data-app-btn="${id}" aria-pressed="${id === state.app}">${name}${tag ? `<small>${tag}</small>` : ""}</button>`).join("")
     : "";
   $("apps").querySelectorAll("[data-app-btn]").forEach((b) => b.addEventListener("click", () => pick(state.dev, b.dataset.appBtn)));
   document.querySelectorAll("[data-app]").forEach((p) => p.classList.toggle("hidden", !p.dataset.app.split(" ").includes(state.app)));
@@ -700,6 +1380,18 @@ function toast(t) {
   $("toast").textContent = t; $("toast").classList.add("show");
   clearTimeout(toast.t); toast.t = setTimeout(() => $("toast").classList.remove("show"), 2200);
 }
+async function copyStr(text, btn, toastMsg = "已复制") {
+  if (!text) return;
+  try { await navigator.clipboard.writeText(text); }
+  catch { const t = document.createElement("textarea"); t.value = text; document.body.appendChild(t); t.select(); document.execCommand("copy"); t.remove(); }
+  if (btn) {
+    const old = btn.dataset.label || (btn.dataset.label = btn.textContent);
+    btn.textContent = "✓ 已复制"; btn.classList.add("done");
+    setTimeout(() => { btn.textContent = old; btn.classList.remove("done"); }, 1800);
+  }
+  toast(toastMsg);
+}
+
 document.querySelectorAll("[data-copy]").forEach((b) => b.addEventListener("click", async () => {
   const k = b.dataset.copy;
   let text;
@@ -708,12 +1400,7 @@ document.querySelectorAll("[data-copy]").forEach((b) => b.addEventListener("clic
   else if (k === "remark") text = EXIT;
   else text = cur && cur[k];
   if (!text) return;
-  try { await navigator.clipboard.writeText(text); }
-  catch { const t = document.createElement("textarea"); t.value = text; document.body.appendChild(t); t.select(); document.execCommand("copy"); t.remove(); }
-  const old = b.dataset.label || (b.dataset.label = b.textContent);
-  b.textContent = "✓ 已复制"; b.classList.add("done");
-  setTimeout(() => { b.textContent = old; b.classList.remove("done"); }, 1800);
-  toast("已复制，去软件里粘贴吧");
+  await copyStr(text, b, "已复制，去软件里粘贴吧");
   if (!["remark"].includes(k)) { copiedOnce = true; stepDone(3, !!read()); }
 }));
 
@@ -727,7 +1414,602 @@ document.querySelectorAll("[data-dl]").forEach((b) => b.addEventListener("click"
   copiedOnce = true; stepDone(3, !!read());
 }));
 
-/* ---------- 自动识别设备 ---------- */
+$("copyTermBtn").addEventListener("click", () => copyStr($("termCmd").textContent, $("copyTermBtn"), "已复制终端命令"));
+$("copyTraceBtn").addEventListener("click", () => copyStr("curl -s https://api.anthropic.com/cdn-cgi/trace | grep -E '^(ip|loc|colo)='", $("copyTraceBtn"), "已复制 Claude 自查命令"));
+
+/* ================================================================
+   STEP 4: CLAUDE 3-EXIT + 20-DOMAIN SPLIT CONSISTENCY + RULES MODAL
+   ================================================================ */
+const CLAUDE_TEST = {
+  masked: false,
+  ipCache: new Map(),
+  exits: {
+    def: { ip: "", state: "loading" },
+    cf: { ip: "", state: "loading" },
+    claude: { ip: "", state: "loading" },
+  },
+  cat: "all",
+  running: false,
+  results: [],
+  ruleClient: "clash",
+  rulePolicy: "Claude",
+  ruleMode: "full",
+  ruleGroups: { core: true, extra: true, deps: true, cidr: true },
+};
+
+const CLAUDE_PROBES = [
+  { domain: "claude.ai", cat: "core", catName: "核心", suffix: "claude.ai" },
+  { domain: "api.anthropic.com", cat: "core", catName: "核心", suffix: "anthropic.com" },
+  { domain: "platform.claude.com", cat: "core", catName: "核心", suffix: "claude.com" },
+  { domain: "anthropic.com", cat: "core", catName: "核心", suffix: "anthropic.com" },
+  { domain: "claude.com", cat: "core", catName: "核心", suffix: "claude.com" },
+  { domain: "claudeusercontent.com", cat: "core", catName: "核心", suffix: "claudeusercontent.com" },
+  { domain: "claude.app", cat: "extra", catName: "附属", suffix: "claude.app" },
+  { domain: "clau.de", cat: "extra", catName: "附属", suffix: "clau.de" },
+  { domain: "claude.dev", cat: "extra", catName: "附属", suffix: "claude.dev" },
+  { domain: "claude.site", cat: "extra", catName: "附属", suffix: "claude.site" },
+  { domain: "claudeacademy.com", cat: "extra", catName: "附属", suffix: "claudeacademy.com" },
+  { domain: "claude.new", cat: "extra", catName: "附属", suffix: "claude.new" },
+  { domain: "antspace.dev", cat: "extra", catName: "附属", suffix: "antspace.dev" },
+  { domain: "claudepages.dev", cat: "extra", catName: "附属", suffix: "claudepages.dev" },
+  { domain: "claudestudio.com", cat: "extra", catName: "附属", suffix: "claudestudio.com" },
+  { domain: "anthropic.auth0.com", cat: "deps", catName: "验证", suffix: "anthropic.auth0.com" },
+  { domain: "hcaptcha.com", cat: "deps", catName: "验证", suffix: "hcaptcha.com" },
+  { domain: "challenges.cloudflare.com", cat: "deps", catName: "验证", suffix: "challenges.cloudflare.com" },
+  { domain: "withpersona.com", cat: "deps", catName: "验证", suffix: "withpersona.com" },
+  { domain: "yoti.com", cat: "deps", catName: "验证", suffix: "yoti.com" },
+];
+
+const CLAUDE_RULE_DB = {
+  core: [
+    "claude.ai", "anthropic.com", "claude.com", "claudeusercontent.com",
+    "claudemcpcontent.com", "claudemcpclient.com", "anthropic.com.cdn.cloudflare.net",
+  ],
+  extra: [
+    "claude.app", "clau.de", "claude.dev", "claude.site", "claudeacademy.com",
+    "claude.new", "ant.dev", "anthropic.team", "antspace.dev",
+    "chatbotclaude.com", "claudepages.dev", "claudestudio.com",
+  ],
+  deps: [
+    "hcaptcha.com", "challenges.cloudflare.com", "withpersona.com", "yoti.com",
+    "anthropic.auth0.com", "r.stripe.com", "siftscience.com", "intercom.io",
+    "intercomcdn.com", "intercomassets.com", "intercom-messenger.com",
+    "us5.datadoghq.com", "browser-intake-us5-datadoghq.com", "us.sentry.io",
+    "statsigapi.net", "usefathom.com", "fcmtoken.googleapis.com",
+    "servd-anthropic-website.b-cdn.net", "anthropic-com.ghost.io",
+  ],
+  cidr4: ["34.8.0.0/16", "160.79.104.0/21", "153.61.208.0/20", "153.61.224.0/22"],
+  cidr6: ["2607:6bc0::/32"],
+  asn: ["399358"],
+};
+
+function flagEmoji(cc) {
+  if (!cc || cc.length !== 2) return "🌐";
+  return cc.toUpperCase().replace(/./g, (ch) => String.fromCodePoint(127397 + ch.charCodeAt(0)));
+}
+function maskIp(ip) {
+  if (!ip || !CLAUDE_TEST.masked) return ip || "";
+  if (ip.includes(":")) return ip.split(":").slice(0, 2).join(":") + ":****:****";
+  const p = ip.split(".");
+  return p.length === 4 ? `${p[0]}.${p[1]}.***.***` : ip;
+}
+
+async function fetchTrace(url) {
+  const ctl = new AbortController();
+  const timer = setTimeout(() => ctl.abort(), 6500);
+  const t0 = performance.now();
+  try {
+    const r = await fetch(url, { cache: "no-store", signal: ctl.signal });
+    clearTimeout(timer);
+    const txt = await r.text();
+    const ip = (txt.match(/(?:^|\n)ip=([^\s\r\n]+)/) || [])[1] || "";
+    const loc = (txt.match(/(?:^|\n)loc=([^\s\r\n]+)/) || [])[1] || "";
+    const colo = (txt.match(/(?:^|\n)colo=([^\s\r\n]+)/) || [])[1] || "";
+    return { ip, loc, colo, ms: Math.round(performance.now() - t0), ok: Boolean(ip) };
+  } catch {
+    clearTimeout(timer);
+    return { ip: "", loc: "", colo: "", ms: -1, ok: false };
+  }
+}
+
+const CC_ZH = {
+  US: "美国", HK: "香港", JP: "日本", SG: "新加坡", TW: "台湾", GB: "英国", DE: "德国",
+  CN: "中国", KR: "韩国", CA: "加拿大", NL: "荷兰", FR: "法国", AU: "澳大利亚", IN: "印度",
+  RU: "俄罗斯", CH: "瑞士", SE: "瑞典", FI: "芬兰", NO: "挪威", IE: "爱尔兰", IT: "意大利",
+  ES: "西班牙", BR: "巴西", MY: "马来西亚", TH: "泰国", VN: "越南", PH: "菲律宾", ID: "印尼",
+};
+function ccName(cc, fallback) {
+  return CC_ZH[(cc || "").toUpperCase()] || fallback || cc || "未知地区";
+}
+
+async function lookupIpMeta(ip) {
+  if (!ip) return null;
+  if (CLAUDE_TEST.ipCache.has(ip)) return CLAUDE_TEST.ipCache.get(ip);
+  const fetchJson = async (url, ms = 4800) => {
+    const ctl = new AbortController();
+    const t = setTimeout(() => ctl.abort(), ms);
+    try {
+      const r = await fetch(url, { signal: ctl.signal });
+      clearTimeout(t);
+      if (!r.ok) return null;
+      return await r.json();
+    } catch { clearTimeout(t); return null; }
+  };
+
+  let info = null;
+  // 1. Primary: api.ip.sb (CORS *, rich ASN/ISP/city/tz)
+  const d1 = await fetchJson(`https://api.ip.sb/geoip/${encodeURIComponent(ip)}`);
+  if (d1 && (d1.country_code || d1.asn)) {
+    info = {
+      ip, cc: d1.country_code || "", country: ccName(d1.country_code, d1.country),
+      region: d1.region || "", city: d1.city || "",
+      asn: d1.asn || "", isp: d1.asn_organization || d1.isp || d1.organization || "",
+      tz: d1.timezone || "", ok: true,
+    };
+  }
+  // 2. Fallback 1: get.geojs.io (CORS *, unlimited)
+  if (!info) {
+    const d2 = await fetchJson(`https://get.geojs.io/v1/ip/geo/${encodeURIComponent(ip)}.json`);
+    if (d2 && (d2.country_code || d2.asn)) {
+      info = {
+        ip, cc: d2.country_code || "", country: ccName(d2.country_code, d2.country),
+        region: d2.region || "", city: d2.city || "",
+        asn: d2.asn || "", isp: d2.organization_name || d2.organization || "",
+        tz: d2.timezone || "", ok: true,
+      };
+    }
+  }
+  // 3. Fallback 2: ipinfo.io (CORS *)
+  if (!info) {
+    const d3 = await fetchJson(`https://ipinfo.io/${encodeURIComponent(ip)}/json`);
+    if (d3 && (d3.country || d3.org)) {
+      const mAsn = (d3.org || "").match(/^AS(\d+)\s*(.*)$/i);
+      info = {
+        ip, cc: d3.country || "", country: ccName(d3.country, d3.country),
+        region: d3.region || "", city: d3.city || "",
+        asn: mAsn ? mAsn[1] : "", isp: mAsn ? mAsn[2] : (d3.org || ""),
+        tz: d3.timezone || "", ok: true,
+      };
+    }
+  }
+  // 4. Graceful final fallback so UI never stalls
+  if (!info) {
+    const tr = CLAUDE_TEST.results.find((x) => x.ip === ip && x.loc);
+    const cc = tr?.loc || "";
+    info = { ip, cc, country: ccName(cc, "已连通"), region: "", city: tr?.colo ? `CF ${tr.colo}` : "", asn: "", isp: "可在 VPS叮 查看完整归属", tz: "", ok: false };
+  }
+  CLAUDE_TEST.ipCache.set(ip, info);
+  return info;
+}
+
+function getBaseClaudeIp() {
+  const m = CLAUDE_TEST.results.find((x) => x.domain === "claude.ai" && x.ip);
+  return m?.ip || CLAUDE_TEST.exits.claude.ip || "";
+}
+function getClaudeLeaks() {
+  const base = getBaseClaudeIp();
+  if (!base) return [];
+  return CLAUDE_TEST.results.filter((x) => x.ok && x.ip && x.ip !== base);
+}
+
+function renderTriExits() {
+  const grid = $("triGrid");
+  const st = $("triStatus");
+  const ex = CLAUDE_TEST.exits;
+  const defIp = ex.def.ip, cfIp = ex.cf.ip, clIp = ex.claude.ip;
+
+  if (clIp && defIp && clIp !== defIp) {
+    st.className = "pill split-badge";
+    st.textContent = "Claude 已分流（独立出口）";
+  } else if (cfIp && defIp && cfIp !== defIp) {
+    st.className = "pill brand";
+    st.textContent = "Cloudflare 已分流";
+  } else if (clIp && defIp && clIp === defIp) {
+    st.className = "pill w";
+    st.textContent = "未分流（与默认出口相同）";
+  } else if (ex.claude.state === "fail" && defIp) {
+    st.className = "pill b";
+    st.textContent = "Claude 出口不可达";
+  } else {
+    st.className = "pill n";
+    st.textContent = "正在探测三路出口…";
+  }
+
+  const items = [
+    { key: "def", label: "默认出口", ip: defIp, state: ex.def.state, isClaude: false },
+    { key: "cf", label: "Cloudflare 出口", ip: cfIp, state: ex.cf.state, isClaude: false },
+    { key: "claude", label: "Claude 出口", ip: clIp, state: ex.claude.state, isClaude: true },
+  ];
+
+  grid.innerHTML = items.map((c) => {
+    if (!c.ip) {
+      const msg = c.state === "fail" ? (c.isClaude ? "无法直连 Claude" : "探测超时") : "探测中…";
+      return `<div class="tri-card ${c.isClaude ? "claude" : ""}">
+        <div class="tri-top"><span class="tri-lbl">${esc(c.label)}</span></div>
+        <div class="tri-ip" style="color:var(--faint);font-size:14px">${esc(msg)}</div>
+        <div class="tri-geo">—</div><div class="tri-org">—</div>
+      </div>`;
+    }
+    const info = CLAUDE_TEST.ipCache.get(c.ip);
+    const place = info ? [info.country, info.city || info.region].filter(Boolean).join(" · ") : "";
+    const isp = info ? `${info.asn ? "AS" + info.asn + " · " : ""}${info.isp}` : "正在查询归属…";
+    const rightTag = c.isClaude
+      ? '<span class="pill claude-badge">Claude 实际使用</span>'
+      : (clIp && c.ip === clIp ? '<span class="pill w">同 Claude 出口</span>' : '<span class="pill n">普通流量</span>');
+    return `<div class="tri-card ${c.isClaude ? "claude" : ""}">
+      <div class="tri-top"><span class="tri-lbl">${esc(c.label)}</span>${rightTag}</div>
+      <div class="tri-ip">${esc(maskIp(c.ip))}</div>
+      <div class="tri-geo">${info ? `${flagEmoji(info.cc)} <span>${esc(place || "未知地区")}</span>` : "核验地理位置…"}</div>
+      <div class="tri-org" title="${esc(isp)}">${esc(isp)}</div>
+      <div class="tri-foot">
+        <span>${info?.tz ? esc(info.tz) : "实时探测"}</span>
+        <a href="https://vpsding.com/ip/?ip=${encodeURIComponent(c.ip)}" target="_blank" rel="noopener">查纯净度 / 黑名单 ↗</a>
+      </div>
+    </div>`;
+  }).join("");
+
+  renderTzCheck();
+}
+
+function renderTzCheck() {
+  const pill = $("tzPill"), desc = $("tzDesc");
+  const browserTz = (() => { try { return Intl.DateTimeFormat().resolvedOptions().timeZone || ""; } catch { return ""; } })();
+  const clIp = getBaseClaudeIp();
+  const info = clIp ? CLAUDE_TEST.ipCache.get(clIp) : null;
+  if (!clIp || !info) {
+    pill.className = "pill n";
+    pill.textContent = clIp ? "查询中…" : "等待 Claude 出口";
+    desc.textContent = browserTz ? `当前浏览器时区：${browserTz}` : "等待检测…";
+    return;
+  }
+  if (!info.tz) {
+    pill.className = "pill n";
+    pill.textContent = "未返回出口时区";
+    desc.innerHTML = `浏览器 <code>${esc(browserTz || "未知")}</code> · Claude 出口 <code>${esc(info.cc || "?")}</code>`;
+    return;
+  }
+  const same = browserTz === info.tz;
+  const sameZone = browserTz.split("/")[0] === info.tz.split("/")[0];
+  pill.className = `pill ${same ? "g" : "w"}`;
+  pill.textContent = same ? "✓ 时区一致" : "时区有差异";
+  desc.innerHTML = `浏览器 <code>${esc(browserTz)}</code> vs Claude 出口 <code>${esc(info.tz)}</code>` +
+    (same ? "，风控一致性极佳。" : (sameZone ? "（同洲不同城市，一般无碍）" : "（跨洲时区差异，高敏场景建议浏览器/指纹环境同步时区）"));
+}
+
+async function runWebRTC() {
+  const pill = $("rtcPill"), desc = $("rtcDesc");
+  const RTCPeer = window.RTCPeerConnection || window.webkitRTCPeerConnection;
+  if (!RTCPeer) {
+    pill.className = "pill g"; pill.textContent = "✓ 已禁用";
+    desc.textContent = "浏览器已禁用 WebRTC，无真实 IP 泄露风险。";
+    return;
+  }
+  const found = new Map();
+  try {
+    const pc = new RTCPeer({ iceServers: [{ urls: ["stun:stun.cloudflare.com:3478", "stun:stun.l.google.com:19302"] }] });
+    pc.createDataChannel("hp");
+    pc.onicecandidate = (e) => {
+      if (!e.candidate?.candidate) return;
+      const m = e.candidate.candidate.match(/(?:^|\s)((?:\d{1,3}\.){3}\d{1,3}|(?:[0-9a-f]{1,4}:){2,7}[0-9a-f]{0,4})\s+\d+\s+typ\s+(\w+)/i);
+      if (m && !m[1].endsWith(".local")) found.set(m[1], m[2].toLowerCase());
+    };
+    await pc.setLocalDescription(await pc.createOffer());
+    await new Promise((r) => setTimeout(r, 2000));
+    pc.close();
+  } catch {}
+  const entries = [...found.entries()];
+  const isTun = (ip) => /^198\.1[89]\./.test(ip);
+  const isPriv = (ip) => /^(10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.|127\.|169\.254\.|100\.(6[4-9]|[7-9]\d|1[01]\d|12[0-7])\.|0\.|fe80:|fc|fd|::1$)/i.test(ip);
+  const pubIps = entries.filter(([ip]) => !isPriv(ip) && !isTun(ip)).map(([ip]) => ip);
+  const known = new Set([CLAUDE_TEST.exits.def.ip, CLAUDE_TEST.exits.cf.ip, CLAUDE_TEST.exits.claude.ip].filter(Boolean));
+  const leaked = pubIps.filter((ip) => known.size && !known.has(ip));
+  if (leaked.length) {
+    pill.className = "pill b"; pill.textContent = `✕ 泄露 ${leaked.length} 个公网 IP`;
+    desc.innerHTML = `检测到跨代理真实公网 IP：${leaked.map((ip) => `<code>${esc(maskIp(ip))}</code>`).join(" ")}，建议开启代理 TUN 或禁用 WebRTC。`;
+  } else {
+    pill.className = "pill g"; pill.textContent = "✓ 未发现公网泄露";
+    const tags = entries.map(([ip, typ]) => `<code>${esc(maskIp(ip))}</code> (${isTun(ip) ? "虚拟 TUN" : isPriv(ip) ? "内网" : typ})`);
+    desc.innerHTML = tags.length ? `已捕获候选：${tags.join(" · ")}，无跨代理公网泄露。` : "浏览器已启用 mDNS 匿名化或代理已拦截 UDP STUN。";
+  }
+}
+
+function renderClaudeSplit() {
+  const grid = $("csGrid"), sum = $("csSummary"), badge = $("csBadge"), cats = $("csCats");
+  const list = CLAUDE_TEST.results;
+  const baseIp = getBaseClaudeIp();
+  const okList = list.filter((x) => x.ok && x.ip);
+  const leaks = getClaudeLeaks();
+  const doneN = list.filter((x) => x.done).length;
+  const total = CLAUDE_PROBES.length;
+
+  if (CLAUDE_TEST.running && doneN < total) {
+    badge.className = "pill n";
+    badge.textContent = `探测中 ${doneN}/${total}…`;
+  } else if (!baseIp) {
+    badge.className = "pill b";
+    badge.textContent = "Claude 基准出口不可达";
+  } else if (leaks.length) {
+    badge.className = "pill b";
+    badge.textContent = `! 发现 ${leaks.length} 个漏分流域名`;
+  } else {
+    badge.className = "pill g";
+    badge.textContent = `✓ ${okList.length}/${total} 分流一致`;
+  }
+
+  // Mark Step 4 done when all probes finished cleanly with zero leaks & valid Claude IP
+  stepDone(4, Boolean(baseIp && doneN === total && leaks.length === 0));
+
+  if (!baseIp && doneN === total) {
+    sum.className = "cs-summary warn";
+    sum.innerHTML = `<div class="cs-summary-txt">当前无法连接 <code>claude.ai</code>，请先完成第 1–3 步配置并打开代理。</div>
+      <button type="button" class="btn sm" data-open-rules="full">查看完整分流规则 →</button>`;
+  } else if (leaks.length) {
+    const names = leaks.slice(0, 4).map((x) => `<code>${esc(x.domain)}</code>`).join(" ");
+    sum.className = "cs-summary warn";
+    sum.innerHTML = `<div class="cs-summary-txt">基准出口 <code>${esc(maskIp(baseIp))}</code> · 检测到 <b style="color:var(--err)">${leaks.length} 个域名未走 Claude 出口</b>：${names}${leaks.length > 4 ? ` 等 ${leaks.length} 个` : ""}</div>
+      <button type="button" class="btn sm" data-open-rules="leaks">一键补齐漏分流规则 →</button>`;
+  } else if (baseIp) {
+    sum.className = `cs-summary ${doneN === total ? "ok" : ""}`;
+    sum.innerHTML = `<div class="cs-summary-txt">基准出口 <code>${esc(maskIp(baseIp))}</code> · 已验证 <b>${okList.length}/${total}</b> 个 Claude 生态与验证域名全部同出口。</div>
+      <button type="button" class="btn sm" data-open-rules="full">查看 / 导出分流规则 →</button>`;
+  } else {
+    sum.className = "cs-summary";
+    sum.innerHTML = `<div class="cs-summary-txt">正在并发探测 20 个 Claude 核心、附属与验证依赖域名的出口 IP…</div>
+      <button type="button" class="btn ghost sm" data-open-rules="full">预览规则 →</button>`;
+  }
+  sum.querySelectorAll("[data-open-rules]").forEach((b) => b.addEventListener("click", () => openRulesModal(b.dataset.openRules)));
+
+  const catDefs = [
+    ["all", `全部 ${total}`],
+    ["core", `核心必需 6`],
+    ["extra", `附属生态 9`],
+    ["deps", `验证与风控 5`],
+    ...(leaks.length ? [["leak", `漏分流 ${leaks.length}`]] : []),
+  ];
+  cats.innerHTML = catDefs.map(([id, label]) =>
+    `<button type="button" class="cat-pill ${CLAUDE_TEST.cat === id ? "on" : ""}" data-cscat="${id}">${esc(label)}</button>`
+  ).join("");
+  cats.querySelectorAll("[data-cscat]").forEach((b) => b.addEventListener("click", () => {
+    CLAUDE_TEST.cat = b.dataset.cscat;
+    renderClaudeSplit();
+  }));
+
+  const filtered = list.filter((x) => {
+    if (CLAUDE_TEST.cat === "all") return true;
+    if (CLAUDE_TEST.cat === "leak") return Boolean(baseIp && x.ok && x.ip && x.ip !== baseIp);
+    return x.cat === CLAUDE_TEST.cat;
+  });
+
+  grid.innerHTML = filtered.map((x) => {
+    const isLeak = Boolean(baseIp && x.ok && x.ip && x.ip !== baseIp);
+    const stCls = !x.done ? "n" : !x.ok ? "n" : isLeak ? "b" : "g";
+    const stTxt = !x.done ? "探测中…" : !x.ok ? "超时" : isLeak ? "! 漏分流" : "✓ 一致";
+    return `<button type="button" class="cs-tile ${isLeak ? "leak" : ""}" data-cs-leak="${isLeak ? "1" : "0"}" title="点击查看或生成 Claude 分流规则">
+      <div class="cs-top"><span class="cs-dom">${esc(x.domain)}</span><span class="cs-cat">${esc(x.catName)}</span></div>
+      <div class="cs-mid"><span class="cs-ip">${x.ip ? esc(maskIp(x.ip)) : (x.done ? "无法获取" : "…")}</span><span class="cs-st ${stCls}">${stTxt}</span></div>
+      <div class="cs-meta"><span>${x.loc ? `${flagEmoji(x.loc)} ${esc(x.loc)}${x.colo ? " · " + esc(x.colo) : ""}` : "等待响应"}</span><span>${x.ok ? x.ms + " ms" : "—"}</span></div>
+    </button>`;
+  }).join("");
+  grid.querySelectorAll("[data-cs-leak]").forEach((b) => b.addEventListener("click", () => openRulesModal(b.dataset.csLeak === "1" ? "leaks" : "full")));
+}
+
+async function runClaudeDiagnostics() {
+  CLAUDE_TEST.exits = {
+    def: { ip: "", state: "loading" },
+    cf: { ip: "", state: "loading" },
+    claude: { ip: "", state: "loading" },
+  };
+  CLAUDE_TEST.running = true;
+  CLAUDE_TEST.results = CLAUDE_PROBES.map((p) => ({ ...p, ip: "", loc: "", colo: "", ms: 0, ok: false, done: false }));
+  renderTriExits();
+  renderClaudeSplit();
+
+  const getDefIp = async () => {
+    try {
+      const ctl = new AbortController();
+      const t = setTimeout(() => ctl.abort(), 5000);
+      const r = await fetch("https://api4.ipify.org/?format=json", { signal: ctl.signal, cache: "no-store" });
+      clearTimeout(t);
+      const d = await r.json();
+      return d.ip || "";
+    } catch { return ""; }
+  };
+
+  const [defIp, cfRes, clRes] = await Promise.all([
+    getDefIp(),
+    fetchTrace("https://1.1.1.1/cdn-cgi/trace"),
+    fetchTrace("https://claude.ai/cdn-cgi/trace?_t=" + Date.now()),
+  ]);
+
+  CLAUDE_TEST.exits.def = { ip: defIp, state: defIp ? "ok" : "fail" };
+  CLAUDE_TEST.exits.cf = { ip: cfRes.ip, state: cfRes.ok ? "ok" : "fail" };
+  CLAUDE_TEST.exits.claude = { ip: clRes.ip, state: clRes.ok ? "ok" : "fail" };
+  // Reuse claude.ai result immediately in 20-domain matrix
+  CLAUDE_TEST.results[0] = { ...CLAUDE_PROBES[0], ip: clRes.ip, loc: clRes.loc, colo: clRes.colo, ms: clRes.ms, ok: clRes.ok, done: true };
+  renderTriExits();
+  renderClaudeSplit();
+
+  const uniqIps = [...new Set([defIp, cfRes.ip, clRes.ip].filter(Boolean))];
+  Promise.all(uniqIps.map(lookupIpMeta)).then(() => renderTriExits());
+  runWebRTC();
+
+  let idx = 1;
+  const worker = async () => {
+    while (idx < CLAUDE_PROBES.length) {
+      const i = idx++;
+      const p = CLAUDE_PROBES[i];
+      const res = await fetchTrace(`https://${p.domain}/cdn-cgi/trace?_t=${Date.now()}`);
+      CLAUDE_TEST.results[i] = { ...p, ip: res.ip, loc: res.loc, colo: res.colo, ms: res.ms, ok: res.ok, done: true };
+      renderClaudeSplit();
+    }
+  };
+  await Promise.all(Array.from({ length: 6 }, worker));
+  CLAUDE_TEST.running = false;
+  renderClaudeSplit();
+}
+
+/* ---------- Interactive Rules Modal ---------- */
+function buildRulesOutput() {
+  const client = CLAUDE_TEST.ruleClient;
+  const policy = (CLAUDE_TEST.rulePolicy || "Claude").trim() || "Claude";
+  const leaks = getClaudeLeaks();
+  const leakOnly = CLAUDE_TEST.ruleMode === "leaks" && leaks.length > 0;
+  let domains = [], cidr4 = [], cidr6 = [], asns = [];
+
+  if (leakOnly) {
+    domains = [...new Set(leaks.map((x) => x.suffix || x.domain))];
+  } else {
+    if (CLAUDE_TEST.ruleGroups.core) domains.push(...CLAUDE_RULE_DB.core);
+    if (CLAUDE_TEST.ruleGroups.extra) domains.push(...CLAUDE_RULE_DB.extra);
+    if (CLAUDE_TEST.ruleGroups.deps) domains.push(...CLAUDE_RULE_DB.deps);
+    domains = [...new Set(domains)];
+    if (CLAUDE_TEST.ruleGroups.cidr) {
+      cidr4 = [...CLAUDE_RULE_DB.cidr4];
+      cidr6 = [...CLAUDE_RULE_DB.cidr6];
+      asns = [...CLAUDE_RULE_DB.asn];
+    }
+  }
+  const count = domains.length + cidr4.length + cidr6.length + asns.length;
+  const head = "# homeport · Claude 分流规则（放在通用代理规则前面）";
+
+  if (client === "clash") {
+    const lines = [head, "rules:"];
+    domains.forEach((d) => lines.push(`  - DOMAIN-SUFFIX,${d},${policy}`));
+    cidr4.forEach((c) => lines.push(`  - IP-CIDR,${c},${policy},no-resolve`));
+    cidr6.forEach((c) => lines.push(`  - IP-CIDR6,${c},${policy},no-resolve`));
+    asns.forEach((a) => lines.push(`  - IP-ASN,${a},${policy},no-resolve`));
+    return { text: lines.join("\n"), count, ext: "yaml", leakDomains: domains };
+  }
+  if (client === "singbox") {
+    const rule = { outbound: policy };
+    if (domains.length) rule.domain_suffix = domains;
+    if (cidr4.length || cidr6.length) rule.ip_cidr = [...cidr4, ...cidr6];
+    return { text: JSON.stringify({ route: { rules: [rule] } }, null, 2), count, ext: "json", leakDomains: domains };
+  }
+  if (client === "qx") {
+    const lines = [head, "[filter_local]"];
+    domains.forEach((d) => lines.push(`HOST-SUFFIX,${d},${policy}`));
+    cidr4.forEach((c) => lines.push(`IP-CIDR,${c},${policy},no-resolve`));
+    cidr6.forEach((c) => lines.push(`IP6-CIDR,${c},${policy},no-resolve`));
+    asns.forEach((a) => lines.push(`IP-ASN,${a},${policy},no-resolve`));
+    return { text: lines.join("\n"), count, ext: "list", leakDomains: domains };
+  }
+  const lines = [head, "[Rule]"];
+  domains.forEach((d) => lines.push(`DOMAIN-SUFFIX,${d},${policy}`));
+  cidr4.forEach((c) => lines.push(`IP-CIDR,${c},${policy},no-resolve`));
+  cidr6.forEach((c) => lines.push(`IP-CIDR6,${c},${policy},no-resolve`));
+  if (client === "surge" || client === "loon") asns.forEach((a) => lines.push(`IP-ASN,${a},${policy},no-resolve`));
+  return { text: lines.join("\n"), count, ext: "list", leakDomains: domains };
+}
+
+function renderRulesModal() {
+  const modal = $("rulesModal");
+  if (!modal || modal.hidden) return;
+  const leaks = getClaudeLeaks();
+  const baseIp = getBaseClaudeIp();
+  const banner = $("rmBanner");
+
+  if (leaks.length) {
+    banner.className = "rm-banner w";
+    banner.innerHTML = `<span>检测到 <b>${leaks.length} 个漏分流域名</b>：${leaks.slice(0, 3).map((x) => `<code>${esc(x.domain)}</code>`).join(" ")}${leaks.length > 3 ? "…" : ""}</span>
+      <span style="display:flex;gap:6px">
+        <button type="button" class="rm-tab ${CLAUDE_TEST.ruleMode === "leaks" ? "on" : ""}" data-rmode="leaks">仅补齐漏分流 (${leaks.length})</button>
+        <button type="button" class="rm-tab ${CLAUDE_TEST.ruleMode === "full" ? "on" : ""}" data-rmode="full">完整兜底规则</button>
+      </span>`;
+    banner.querySelectorAll("[data-rmode]").forEach((b) => b.addEventListener("click", () => {
+      CLAUDE_TEST.ruleMode = b.dataset.rmode;
+      renderRulesModal();
+    }));
+  } else if (baseIp) {
+    banner.className = "rm-banner g";
+    banner.innerHTML = `<span>✓ 实测可达域名已统一走 Claude 出口 <code>${esc(maskIp(baseIp))}</code>，以下为完整兜底规则，支持自定义策略组名与多客户端导出。</span>`;
+  } else {
+    banner.className = "rm-banner n";
+    banner.innerHTML = `<span>将下方规则放在通用代理规则前面，即可让 Claude 核心、验证与风控域名全部走同一住宅出口。</span>`;
+  }
+
+  const clients = [
+    ["clash", "Clash / Mihomo"],
+    ["shadowrocket", "Shadowrocket"],
+    ["surge", "Surge"],
+    ["loon", "Loon"],
+    ["singbox", "Sing-box"],
+    ["qx", "Quantumult X"],
+  ];
+  $("rmTabs").innerHTML = clients.map(([id, label]) =>
+    `<button type="button" class="rm-tab ${CLAUDE_TEST.ruleClient === id ? "on" : ""}" data-rclient="${id}">${esc(label)}</button>`
+  ).join("");
+  $("rmTabs").querySelectorAll("[data-rclient]").forEach((b) => b.addEventListener("click", () => {
+    CLAUDE_TEST.ruleClient = b.dataset.rclient;
+    renderRulesModal();
+  }));
+
+  const isLeakOnly = CLAUDE_TEST.ruleMode === "leaks" && leaks.length > 0;
+  $("rmChecks").style.opacity = isLeakOnly ? ".45" : "1";
+  $("rmChecks").style.pointerEvents = isLeakOnly ? "none" : "auto";
+  $("rmAddStep2").hidden = leaks.length === 0;
+
+  const built = buildRulesOutput();
+  $("rmCount").textContent = `${clients.find((c) => c[0] === CLAUDE_TEST.ruleClient)?.[1] || ""} · 共 ${built.count} 条规则`;
+  $("rmPre").textContent = built.text;
+  $("rmPre").dataset.ext = built.ext;
+}
+
+function openRulesModal(mode = "full") {
+  const leaks = getClaudeLeaks();
+  CLAUDE_TEST.ruleMode = (mode === "leaks" && leaks.length) ? "leaks" : "full";
+  $("rulesModal").hidden = false;
+  document.body.style.overflow = "hidden";
+  renderRulesModal();
+}
+function closeRulesModal() {
+  if ($("rulesModal").hidden) return;
+  $("rulesModal").hidden = true;
+  document.body.style.overflow = "";
+}
+
+$("hpMaskBtn").addEventListener("click", () => {
+  CLAUDE_TEST.masked = !CLAUDE_TEST.masked;
+  $("hpMaskBtn").textContent = CLAUDE_TEST.masked ? "显示 IP" : "隐藏 IP";
+  renderTriExits();
+  renderClaudeSplit();
+  renderRulesModal();
+});
+$("hpRetestBtn").addEventListener("click", () => { runClaudeDiagnostics(); toast("正在重新检测 Claude 出口与 20 域名分流"); });
+$("hpOpenRulesBtn").addEventListener("click", () => openRulesModal(getClaudeLeaks().length ? "leaks" : "full"));
+$("rmClose").addEventListener("click", closeRulesModal);
+$("rulesModal").addEventListener("click", (e) => { if (e.target.id === "rulesModal") closeRulesModal(); });
+document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeRulesModal(); });
+$("rmPolicy").addEventListener("input", (e) => { CLAUDE_TEST.rulePolicy = e.target.value; renderRulesModal(); });
+document.querySelectorAll("#rmChecks input[data-rgrp]").forEach((cb) => cb.addEventListener("change", () => {
+  CLAUDE_TEST.ruleGroups[cb.dataset.rgrp] = cb.checked;
+  renderRulesModal();
+}));
+$("rmCopy").addEventListener("click", () => copyStr($("rmPre").textContent, $("rmCopy"), "已复制 Claude 分流规则"));
+$("rmDl").addEventListener("click", () => {
+  const txt = $("rmPre").textContent || "", ext = $("rmPre").dataset.ext || "txt";
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([txt], { type: "text/plain;charset=utf-8" }));
+  a.download = `homeport-claude-${CLAUDE_TEST.ruleClient}.${ext}`;
+  a.click();
+  toast(`已下载 homeport-claude-${CLAUDE_TEST.ruleClient}.${ext}`);
+});
+$("rmAddStep2").addEventListener("click", () => {
+  const leaks = [...new Set(getClaudeLeaks().map((x) => x.suffix || x.domain))];
+  if (!leaks.length) return;
+  const existing = new Set($("custom").value.split(/\n/).map((l) => l.trim().toLowerCase()).filter(Boolean));
+  const toAdd = leaks.filter((d) => !existing.has(d.toLowerCase()));
+  if (toAdd.length) {
+    $("custom").value = ($("custom").value.trim() ? $("custom").value.trim() + "\n" : "") + toAdd.join("\n");
+    $("ruleBox").open = true;
+    render();
+  }
+  closeRulesModal();
+  $("s2").scrollIntoView({ behavior: "smooth", block: "start" });
+  toast(`已将 ${leaks.length} 个漏分流域名加入第 2 步自定义规则`);
+});
+
+/* ---------- 自动识别设备 & 启动实时检测 ---------- */
 (function detect() {
   const ua = navigator.userAgent;
   const iPadOS = /Macintosh/.test(ua) && navigator.maxTouchPoints > 1; // iPad 的 Safari 默认伪装成 Mac
@@ -738,6 +2020,8 @@ document.querySelectorAll("[data-dl]").forEach((b) => b.addEventListener("click"
 })();
 
 render();
+setTimeout(runClaudeDiagnostics, 200);
+if (location.hash === "#claude-rules") openRulesModal("full");
 </script>
 </body>
 </html>
