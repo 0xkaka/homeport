@@ -16,7 +16,7 @@ homeport 做的事情很简单：把这些“敏感网站”单独挑出来，�
 
 1. 照着服务商后台，填上住宅代理的地址、端口、用户名、密码；
 2. 选你的设备和软件，点「复制」，到软件里粘贴（iPhone 可以直接扫码加节点）；
-3. 打开 `ipv4.webshare.io` 看 IP 对不对。
+3. 打开 **[VPS叮 IP 实验室（vpsding.com/ip/）](https://vpsding.com/ip/)**，一键核验 Claude 20 域名分流是否全部走家宽及 32 源黑名单纯净度（或打开 `ipv4.webshare.io` 快速看单个出口 IP）。
 
 用 Surge 或 Loon 的，在一键页选对应软件，复制规则到现有配置的 `[Rule]` 开头。规则使用 `Claude` 策略，把它指向住宅代理。
 
@@ -317,7 +317,7 @@ curl.exe -x http://127.0.0.1:7897 https://ipv4.webshare.io/
 
 - **默认 / Cloudflare / Claude 三路出口** 是否成功分流；
 - **Claude 20 个核心与验证域名**（含 `hcaptcha.com`、`challenges.cloudflare.com`、`withpersona.com` 等）有无漏分流；
-- **IP 纯净度 0–100 评分、原生/家宽属性、10 项黑名单、时区与 WebRTC 泄露**。
+- **32 源融合 IP 纯净度 0–100 综合评分**：整合 AbuseIPDB 高危库 + 9 大实时 DNSBL + Scamalytics / ProxyCheck / IP-API / IPQuery / Shodan 交叉验证 + 同 `/24` 网段邻居污染、原生/家宽属性、时区与 WebRTC 泄露。
 
 ### 不一样怎么办？
 
