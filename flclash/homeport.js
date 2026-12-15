@@ -111,10 +111,7 @@ const main = (config) => {
     "IP-CIDR6,2607:6bc0:11::/48,REJECT,no-resolve",
     ...SUFFIX.map((d) => `DOMAIN-SUFFIX,${d},${EXIT}`),
     ...KEYWORD.map((k) => `DOMAIN-KEYWORD,${k},${EXIT}`),
-    `IP-CIDR,34.8.0.0/16,${EXIT},no-resolve`,
     `IP-CIDR,160.79.104.0/21,${EXIT},no-resolve`,
-    `IP-CIDR,153.61.208.0/20,${EXIT},no-resolve`,
-    `IP-CIDR,153.61.224.0/22,${EXIT},no-resolve`,
     `IP-ASN,399358,${EXIT},no-resolve`,
     ...PROCESS.map((p) => `PROCESS-NAME,${p},${EXIT}`),
   ];

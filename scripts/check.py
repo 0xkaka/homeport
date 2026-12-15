@@ -138,7 +138,7 @@ assert.deepEqual(exported.split("\n"), outputs.sel.common.map((rule) => rule.rep
 chosen = ({ id }) => id === "claude";
 const claudeOnly = selection().common;
 for (const rule of ["DOMAIN-SUFFIX,intercomassets.com,Claude", "DOMAIN-SUFFIX,r.stripe.com,Claude",
-                    "DOMAIN-SUFFIX,yoti.com,Claude", "IP-CIDR,153.61.224.0/22,Claude,no-resolve"]) {
+                    "DOMAIN-SUFFIX,yoti.com,Claude", "IP-CIDR,160.79.104.0/21,Claude,no-resolve"]) {
   assert(profileRules(claudeOnly).split("\n").includes(rule), rule);
 }
 assert(!claudeOnly.includes(`DOMAIN-SUFFIX,gmail.com,${EXIT}`));
