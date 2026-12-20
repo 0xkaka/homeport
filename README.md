@@ -16,7 +16,7 @@ homeport 做的事情很简单：把这些“敏感网站”单独挑出来，�
 
 1. 照着服务商后台，填上住宅代理的地址、端口、用户名、密码；
 2. 选你的设备和软件，点「复制」，到软件里粘贴（iPhone 可以直接扫码加节点）；
-3. 打开 **[VPS叮 IP 实验室（vpsding.com/ip/）](https://vpsding.com/ip/)**，一键核验 Claude 20 域名分流是否全部走家宽及 32 源黑名单纯净度（终端也可直接运行 `curl -sL https://vpsding.com/check` 或使用开源脚本 [0xkaka/claude-ip-check](https://github.com/0xkaka/claude-ip-check)）。
+3. 打开 **[VPS叮 Claude 分流 & IP 纯净度检测（vpsding.com/ip/claude/）](https://vpsding.com/ip/claude/)**，一键核验 Claude 20 域名分流是否全部走家宽及 32 源黑名单纯净度（排查本地 DNS / WebRTC 泄露可测 [vpsding.com/dns/](https://vpsding.com/dns/)；终端也可直接运行 `curl -sL https://vpsding.com/check` 或使用开源脚本 [0xkaka/claude-ip-check](https://github.com/0xkaka/claude-ip-check)）。
 
 用 Surge 或 Loon 的，在一键页选对应软件，复制规则到现有配置的 `[Rule]` 开头。规则使用 `Claude` 策略，把它指向住宅代理。
 
@@ -313,7 +313,7 @@ curl.exe -x http://127.0.0.1:7897 https://ipv4.webshare.io/
 
 ### 在线一键测 Claude 20 域名分流与 IP 纯净度
 
-`ipv4.webshare.io` 只测单个出口 IP。配置好后建议再打开配套工具 👉 **[VPS叮 IP 实验室（vpsding.com/ip/）](https://vpsding.com/ip/)**，一次性核验：
+`ipv4.webshare.io` 只测单个出口 IP。配置好后建议再打开配套工具 👉 **[VPS叮 Claude 分流与 IP 检测（vpsding.com/ip/claude/）](https://vpsding.com/ip/claude/)**（顺手用 [DNS / WebRTC 防漏检测](https://vpsding.com/dns/) 排查国内 DNS 抢答），一次性核验：
 
 - **默认 / Cloudflare / Claude 三路出口** 是否成功分流；
 - **Claude 20 个核心与验证域名**（含 `hcaptcha.com`、`challenges.cloudflare.com`、`withpersona.com` 等）有无漏分流；
@@ -449,6 +449,7 @@ python3 scripts/check.py
 
 ## 配套工具（VPS叮）
 
-- **[VPS叮 IP 实验室](https://vpsding.com/ip/)**：免费在线检测 IP 纯净度、原生家宽属性、10 大黑名单与 Claude 20 域名分流一致性。
+- **[VPS叮 IP 实验室](https://vpsding.com/ip/)**：免费在线检测 IP 纯净度、原生家宽属性、32 源风控黑名单与 [Claude 20 域名分流一致性](https://vpsding.com/ip/claude/)，并配套 [DNS / WebRTC 防泄露检测](https://vpsding.com/dns/)。
 - **[VPS叮（vpsding.com）](https://vpsding.com/)**：24 家热门优化线路 VPS 官网实时库存监控与 Telegram 补货提醒。
 - **[双 ISP / 住宅 IP VPS 实时库存](https://vpsding.com/isp/)**：汇总丽萨主机、六六云、ZoroCloud、云悠等双 ISP 住宅 IP 套餐，方便与静态住宅代理横向比价。
+- **[0xkaka/cf-node-launcher](https://github.com/0xkaka/cf-node-launcher)**：零依赖 Cloudflare Pages EdgeTunnel 一键部署 & 自动淘真反代家宽 ProxyIP 工具（适合免费自建边缘备用节点）。
