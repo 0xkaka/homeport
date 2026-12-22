@@ -364,7 +364,7 @@
     background: var(--card); color: var(--text);
     box-shadow: 0 1px 4px rgba(15, 23, 42, .12), 0 0 0 1px var(--line);
   }
-  .seg.big { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); width: 100%; }
+  .seg.big { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); width: 100%; }
   .seg.big button { justify-content: center; padding: 11px 8px; gap: 7px; }
   .seg.big button svg { width: 17px; height: 17px; }
   .seg.big button[aria-pressed="true"] svg { color: var(--accent); }
@@ -696,6 +696,7 @@
     .card.pre { padding: 13px 14px; }
     .grid, .groups { grid-template-columns: 1fr; }
     .seg.big { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .seg.big button:last-child:nth-child(odd) { grid-column: 1 / -1; }
     .cs-grid { grid-template-columns: 1fr; }
     .modal-backdrop { padding: 8px; }
     .modal-hd { padding: 13px 14px; }
@@ -726,7 +727,7 @@
     <p class="lead">填上静态住宅代理，按设备一键生成分流脚本与规则，并直接在当前页面完成 Claude 三路出口与 20 域名一致性实测。敏感网站固定走住宅 IP，其余流量照常走机场。</p>
     <div class="badges">
       <span class="badge"><svg class="ico" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>纯浏览器本地生成，零上传</span>
-      <span class="badge"><svg class="ico" viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg>Mac · Windows · iPhone / iPad · 安卓</span>
+      <span class="badge"><svg class="ico" viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg>Mac · Windows · Linux · iPhone / iPad · 安卓</span>
       <span class="badge"><svg class="ico" viewBox="0 0 24 24"><path d="M16 3h5v5M4 20L21 3M21 16v5h-5M15 15l6 6M4 4l5 5"/></svg>内置 Claude 20 域名分流实测</span>
     </div>
     <a class="buy" href="https://x.com/0xjackkk/status/2117862295397335283" target="_blank" rel="noopener">
@@ -751,7 +752,7 @@
       <ul class="checklist">
         <li><label class="chk"><input type="checkbox"><span><b>有机场，而且现在能正常翻墙。</b>homeport 会借机场的节点当跳板，自动挑最快的那个，<b>任何机场、任何地区的节点都行</b>。</span></label></li>
         <li><label class="chk"><input type="checkbox"><span><b>买好了一条静态住宅代理</b>（HTTP 或 SOCKS5），手里有：地址、端口、用户名、密码。</span></label></li>
-        <li><label class="chk"><input type="checkbox"><span><b>装好了代理软件，并且机场订阅已经导入：</b>Mac 用 Clash Party / Clash Verge Rev / 小火箭 / Surge；Windows 用 Clash Verge Rev / Clash Party；iPhone / iPad 用小火箭 / Surge / Loon；安卓用 FlClash。</span></label></li>
+        <li><label class="chk"><input type="checkbox"><span><b>装好了代理软件，并且机场订阅已经导入：</b>Mac 用 Clash Party / Clash Verge Rev / 小火箭 / Surge；Windows / Linux 用 Clash Verge Rev / Clash Party；iPhone / iPad 用小火箭 / Surge / Loon；安卓用 FlClash。</span></label></li>
       </ul>
     </details>
   </section>
@@ -825,6 +826,7 @@
     <div class="seg big" role="group" aria-label="设备">
       <button type="button" data-dev="mac"><svg class="ico" viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M2 20h20"/></svg><span>Mac</span></button>
       <button type="button" data-dev="win"><svg class="ico" viewBox="0 0 24 24"><rect x="3" y="3" width="8" height="8" rx="1"/><rect x="13" y="3" width="8" height="8" rx="1"/><rect x="3" y="13" width="8" height="8" rx="1"/><rect x="13" y="13" width="8" height="8" rx="1"/></svg><span>Windows</span></button>
+      <button type="button" data-dev="linux"><svg class="ico" viewBox="0 0 24 24"><polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/></svg><span>Linux</span></button>
       <button type="button" data-dev="ios"><svg class="ico" viewBox="0 0 24 24"><rect x="6" y="2" width="12" height="20" rx="2.5"/><path d="M12 18h.01"/></svg><span>iPhone / iPad</span></button>
       <button type="button" data-dev="android"><svg class="ico" viewBox="0 0 24 24"><rect x="5" y="9" width="14" height="10" rx="2"/><path d="M8 9V7a4 4 0 0 1 8 0v2M9 4l1.5 2M15 4l-1.5 2"/></svg><span>安卓</span></button>
     </div>
@@ -862,12 +864,13 @@
           <p>左侧 <span class="path">订阅</span> → 在你的机场订阅卡片上 <b>右键</b> → <span class="path">扩展脚本</span>。</p>
           <p class="muted">没有这个菜单？用订阅页里的「全局扩展脚本」卡片 → 右键 → 编辑文件，效果一样。</p></li>
         <li><b>粘贴并保存</b>
-          <p>把编辑框里原有的内容<b>全部删掉</b>（<span data-os="mac">⌘A</span><span data-os="win">Ctrl+A</span> 全选再删），粘贴刚才复制的脚本 → <b>保存</b>。</p></li>
+          <p>把编辑框里原有的内容<b>全部删掉</b>（<span data-os="mac">⌘A</span><span data-os="win linux">Ctrl+A</span> 全选再删），粘贴刚才复制的脚本 → <b>保存</b>。</p></li>
         <li><b>让配置生效</b>
           <p>回到 <span class="path">订阅</span>，在机场订阅卡片上<b>点一下</b>（重新选中一次）。再到 <span class="path">代理</span> 页，顶部模式选 <b>规则</b>。</p></li>
         <li><b>打开系统代理</b>
           <p><span class="path">设置</span> → 打开 <b>系统代理</b>（浏览器靠它走代理）。</p>
-          <p class="muted">想让 Claude 桌面版、Claude Code 也走：再打开 <b>虚拟网卡模式（TUN）</b>。第一次会提示安装服务，点安装<span data-os="win">（需要管理员权限）</span>。</p></li>
+          <p class="muted" data-os="linux">Linux 下「系统代理」适用于 GNOME / KDE 桌面；终端或无桌面环境请开下方 TUN，或在终端设置 <code>http_proxy=http://127.0.0.1:7897</code>。</p>
+          <p class="muted">想让 Claude 桌面版、Claude Code 也走：再打开 <b>虚拟网卡模式（TUN）</b>。第一次会提示安装服务，点安装<span data-os="win">（需要管理员权限）</span><span data-os="linux">（首次需 sudo / 系统密码授权）</span>。</p></li>
       </ol>
       <div class="note info"><b>跳板 = 你在机场里选的节点。</b>平时怎么选节点照旧，选哪个，住宅代理就经过哪个，网站看到的始终是住宅 IP。只是别选 <code>🏠住宅出口-勿选</code>。</div>
       <div class="note info">Clash Verge Rev 的默认端口是 <b>7897</b>（不是 7890），终端检查时用 7897。</div>
@@ -1016,9 +1019,9 @@
       <div>
         <h4><span><svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>浏览器 &amp; 备查链接</span></h4>
         <p style="margin:0;font-size:13.5px;color:var(--muted)">也可手动打开 <a href="https://ipv4.webshare.io/" target="_blank" rel="noopener">ipv4.webshare.io</a> 核对纯 IP，或在 <a href="https://vpsding.com/ip/" target="_blank" rel="noopener">VPS叮 IP 实验室 ↗</a> 查完整 10 项黑名单、BGP 拓扑与纯净度评分。</p>
-        <p class="muted" data-dev-only="mac win" style="margin:6px 0 0">使用 Chrome 建议关闭 QUIC：地址栏打开 <code>chrome://flags/#enable-quic</code> → 选 <b>Disabled</b> → 点 Relaunch。</p>
+        <p class="muted" data-dev-only="mac win linux" style="margin:6px 0 0">使用 Chrome 建议关闭 QUIC：地址栏打开 <code>chrome://flags/#enable-quic</code> → 选 <b>Disabled</b> → 点 Relaunch。</p>
       </div>
-      <div data-dev-only="mac win">
+      <div data-dev-only="mac win linux">
         <h4>
           <span><svg class="ico" viewBox="0 0 24 24"><polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/></svg>终端 / Claude Code 自查</span>
         </h4>
@@ -1331,6 +1334,7 @@ $("themeBtn").addEventListener("click", () => {
 const APPS = {
   mac: [["party", "Clash Party"], ["verge", "Clash Verge Rev"], ["sr", "小火箭"], ["surge", "Surge"]],
   win: [["verge", "Clash Verge Rev", "推荐"], ["party", "Clash Party"], ["v2rayn", "v2rayN"]],
+  linux: [["verge", "Clash Verge Rev", "推荐"], ["party", "Clash Party"]],
   ios: [["sr", "小火箭"], ["surge", "Surge"], ["loon", "Loon"]],
   android: [["flclash", "FlClash"]],
 };
@@ -1349,15 +1353,15 @@ function pick(dev, app) {
   $("apps").querySelectorAll("[data-app-btn]").forEach((b) => b.addEventListener("click", () => pick(state.dev, b.dataset.appBtn)));
   document.querySelectorAll("[data-app]").forEach((p) => p.classList.toggle("hidden", !p.dataset.app.split(" ").includes(state.app)));
   if (state.app === "surge" || state.app === "loon") $("profile-app").textContent = state.app === "surge" ? "Surge" : "Loon";
-  const os = dev === "win" ? "win" : dev === "mac" ? "mac" : "ios";
-  document.querySelectorAll("[data-os]").forEach((e) => e.classList.toggle("hidden", e.dataset.os !== os));
+  const os = dev === "win" ? "win" : dev === "linux" ? "linux" : dev === "mac" ? "mac" : "ios";
+  document.querySelectorAll("[data-os]").forEach((e) => e.classList.toggle("hidden", !e.dataset.os.split(" ").includes(os)));
   document.querySelectorAll("[data-dev-only]").forEach((e) => e.classList.toggle("hidden", !e.dataset.devOnly.split(" ").includes(dev)));
   renderCheck(read());
 }
 
 function renderCheck(v) {
   const port = state.app === "verge" ? 7897 : state.app === "party" ? 7890 : 0;
-  if (state.dev !== "mac" && state.dev !== "win") return;
+  if (state.dev !== "mac" && state.dev !== "win" && state.dev !== "linux") return;
   if (state.app === "surge") {
     $("termHint").textContent = "如果终端已通过 Surge，运行下面的命令核对出口 IP。";
     $("termCmd").textContent = "curl https://ipv4.webshare.io/";
@@ -2015,7 +2019,7 @@ $("rmAddStep2").addEventListener("click", () => {
 (function detect() {
   const ua = navigator.userAgent;
   const iPadOS = /Macintosh/.test(ua) && navigator.maxTouchPoints > 1; // iPad 的 Safari 默认伪装成 Mac
-  let dev = /iPhone|iPad|iPod/.test(ua) || iPadOS ? "ios" : /Android/i.test(ua) ? "android" : /Windows/i.test(ua) ? "win" : "mac";
+  let dev = /iPhone|iPad|iPod/.test(ua) || iPadOS ? "ios" : /Android/i.test(ua) ? "android" : /Windows/i.test(ua) ? "win" : /Linux|X11/i.test(ua) ? "linux" : "mac";
   const saved = store.get("hp-dev");
   if (saved && APPS[saved]) dev = saved;
   pick(dev, store.get("hp-app-" + dev));
