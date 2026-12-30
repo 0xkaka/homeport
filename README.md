@@ -450,6 +450,7 @@ python3 scripts/check.py
 ## 配套工具（VPS叮）
 
 - **[VPS叮 IP 实验室](https://vpsding.com/ip/)**：免费在线检测 IP 纯净度、原生家宽属性、32 源风控黑名单与 [Claude 20 域名分流一致性](https://vpsding.com/ip/claude/)，并配套 [DNS / WebRTC 防泄露检测](https://vpsding.com/dns/)。
-- **[VPS叮（vpsding.com）](https://vpsding.com/)**：24 家热门优化线路 VPS 官网实时库存监控与 Telegram 补货提醒。
+- **[VPS叮（vpsding.com）](https://vpsding.com/)**：28 家热门优化线路 VPS（1,180+ 套餐）官网实时库存监控、官方循环优惠码与 Telegram 补货提醒（公开只读 MCP：`https://vpsding.com/mcp`）。
+- **[小鸡到期账本 & VPS 剩余价值计算器](https://vpsding.com/calc/)**：免费免登录记录到期日、核算剩余价值与折溢价，并支持 Telegram 提前防删机提醒。
 - **[双 ISP / 住宅 IP VPS 实时库存](https://vpsding.com/isp/)**：汇总丽萨主机、六六云、ZoroCloud、云悠等双 ISP 住宅 IP 套餐，方便与静态住宅代理横向比价。
 - **[0xkaka/cf-node-launcher](https://github.com/0xkaka/cf-node-launcher)**：零依赖 Cloudflare Pages EdgeTunnel 一键部署 & 自动淘真反代家宽 ProxyIP 工具（适合免费自建边缘备用节点）。
